@@ -12,6 +12,14 @@ Thư mục `docs/` hiện chỉ có file này. Các tài liệu dưới đây s�
 | Cài đặt và sử dụng | Phiên bản Python, thư viện, biến môi trường, lệnh chạy và địa chỉ demo. |
 | Nguồn gốc thành phần | Thư viện, dữ liệu, tài sản có sẵn và công cụ AI thực sự đã dùng. |
 
+## Dịch vụ LLM đang thử
+
+`app/llm_smoke.py` đã gọi thử Groq API với model `openai/gpt-oss-20b`; [kết quả và số token](a5-llm-smoke.md) được ghi riêng. Tên model có tiền tố `openai/`, nhưng yêu cầu được gửi tới Groq bằng khóa Groq. Đây mới là phép thử kết nối, chưa phải chức năng rà soát mã của PayGuard. Khóa `GROQ_API_KEY` được đọc từ `.env` trên máy chạy script; file này không được đưa lên Git. Cách tạo khóa và gọi API được mô tả trong [Groq Quickstart](https://console.groq.com/docs/quickstart).
+
+Groq có Free Tier nhưng áp dụng hạn mức theo tài khoản; khi vượt hạn mức, API trả về lỗi `429`. Trước khi cho người khác dùng demo, cần xem hạn mức của chính tài khoản nhóm và giới hạn số lượt gọi, độ dài mã đầu vào ở server. [Nguồn: Groq Rate Limits](https://console.groq.com/docs/rate-limits).
+
+Theo [tài liệu dữ liệu của Groq](https://console.groq.com/docs/your-data), yêu cầu suy luận thường không được lưu mặc định, nhưng có ngoại lệ để xử lý sự cố hoặc điều tra lạm dụng. Bản thử hiện chỉ gửi câu mẫu do nhóm viết; chưa gửi mã người dùng.
+
 ## Nguồn tham khảo
 
 - [MoMo: thông báo thanh toán IPN](https://developers.momo.vn/v3/vi/docs/payment/api/result-handling/notification/) — kiểm tra chữ ký, đối chiếu thông tin và xử lý `resultCode`.

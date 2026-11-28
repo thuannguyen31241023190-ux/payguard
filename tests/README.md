@@ -2,6 +2,14 @@
 
 Chưa có mã kiểm thử trong thư mục này. Các trường hợp dưới đây là mục tiêu cho bản đầu tiên.
 
+## Thử kết nối LLM
+
+Chạy phép thử theo lệnh trong [README chính](../README.md) sau khi cài thư viện và cấu hình `GROQ_API_KEY`. Phép thử ngày 28/11/2026 đã in phản hồi và thông tin token; xem [kết quả A5](../docs/a5-llm-smoke.md). Không dùng khóa thật trong ảnh chụp hoặc log chia sẻ. Kết quả này chỉ kiểm tra kết nối, không đánh giá chất lượng phân tích mã.
+
+Nếu Groq trả về `429`, kiểm tra hạn mức trên [trang Limits](https://console.groq.com/docs/rate-limits) của tài khoản; không tự động gọi lại liên tục.
+
+## Kiểm thử shop mẫu
+
 | Mã | Kịch bản trên shop mẫu | Kết quả mong đợi |
 | --- | --- | --- |
 | T1 | IPN thiếu chữ ký hoặc có chữ ký sai. | Từ chối thông báo; đơn hàng không chuyển sang đã thanh toán. |

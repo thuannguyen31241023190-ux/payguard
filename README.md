@@ -2,7 +2,7 @@
 
 PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản phẩm hướng đến việc giúp lập trình viên kiểm tra cách ứng dụng xử lý thông báo thanh toán (IPN) của MoMo. Nhóm dùng một cửa hàng mẫu và giao dịch mô phỏng để minh họa; PayGuard không phải sản phẩm của MoMo.
 
-**Hiện trạng:** repo mới có khung mã Python, `.gitignore` và `.env.example`. Chưa có ứng dụng chạy được, danh sách thư viện, bài kiểm thử tự động hoặc bản demo trực tuyến. Phần dưới mô tả kế hoạch xây dựng, không phải kết quả đã hoàn thành.
+**Hiện trạng:** repo có khung mã Python và một script đã gọi thử Groq thành công; [kết quả A5](docs/a5-llm-smoke.md) ghi lại phản hồi và số token. Ứng dụng chính, bài kiểm thử tự động và bản demo trực tuyến chưa được triển khai. Phần chức năng dưới đây là kế hoạch xây dựng.
 
 ## Bài toán
 
@@ -23,25 +23,45 @@ Kiểm tra IPN lặp, xuất PDF và tích hợp CI/CD nằm ngoài hai tình hu
 
 - Phần mô phỏng chỉ chạy mã do nhóm tự viết. Mã người dùng dán vào chỉ được phân tích, không được thực thi. PayGuard không gửi yêu cầu kiểm thử đến URL do người dùng cung cấp.
 - Khóa và dữ liệu nhạy cảm phải được che trước khi gửi mã tới dịch vụ AI. Khóa API đặt ở phía máy chủ qua biến môi trường và không đưa lên Git.
-- `.env.example` chứa giá trị mẫu cho `LLM_API_KEY`. Tệp `.env` được `.gitignore` loại khỏi Git.
-- Khi triển khai dịch vụ AI bên ngoài, hướng dẫn sử dụng cần ghi rõ dữ liệu nào được gửi tới dịch vụ đó.
+- `.env.example` chứa giá trị mẫu cho `GROQ_API_KEY`. Tệp `.env` được `.gitignore` loại khỏi Git.
+- Script thử gửi một câu do nhóm viết tới Groq. Khi làm chức năng rà soát mã, nhóm cần ghi rõ dữ liệu nào được gửi tới dịch vụ này và che thông tin nhạy cảm trước khi gửi.
 
 ## Cấu trúc hiện có
 
 | Đường dẫn | Nội dung hiện tại |
 | --- | --- |
-| `app/` | Khung mã Python; `main.py` chưa có triển khai. |
+| `app/main.py` | Khung ứng dụng; chưa có triển khai. |
+| `app/llm_smoke.py` | Thử gọi model `openai/gpt-oss-20b` qua Groq API. |
 | `tests/README.md` | Các tình huống cần kiểm thử. |
 | `docs/README.md` | Nguồn tham khảo và tài liệu cần bổ sung. |
-| `.env.example` | Tên biến `LLM_API_KEY` với giá trị mẫu. |
+| `.env.example` | Tên biến `GROQ_API_KEY` với giá trị mẫu. |
 | `.gitignore` | Các tệp môi trường, cache và đầu ra cục bộ không đưa vào Git. |
 
-## Cài đặt và chạy
+## Thử kết nối Groq
 
-Chưa có lệnh chạy vì `app/main.py` đang trống và repo chưa có danh sách thư viện. Khi ứng dụng chạy được, nhóm sẽ bổ sung phiên bản Python, lệnh cài đặt, cấu hình môi trường, lệnh chạy ứng dụng và kiểm thử, cùng địa chỉ demo.
+Từ thư mục gốc của repo, tạo môi trường ảo và cài hai thư viện mà script đang dùng:
+
+```powershell
+python -m venv .venv
+& ".\.venv\Scripts\python.exe" -m pip install groq python-dotenv
+```
+
+Nếu PowerShell không nhận lệnh `python`, dùng đường dẫn đầy đủ tới `python.exe` đã cài trên máy cho dòng đầu tiên. Tạo `.env` từ `.env.example` nếu chưa có, rồi thay giá trị mẫu bằng khóa Groq của nhóm:
+
+```text
+GROQ_API_KEY=khóa_của_nhóm
+```
+
+Không chép khóa vào mã nguồn hoặc commit `.env`. Chạy phép thử bằng lệnh:
+
+```powershell
+& ".\.venv\Scripts\python.exe" -m app.llm_smoke
+```
+
+Khi thành công, terminal in tên model, phản hồi và số token đã dùng. Script này chỉ kiểm tra kết nối; `app/main.py` vẫn chưa có ứng dụng để chạy. Model và giới hạn sử dụng cần được kiểm tra lại trong tài khoản Groq trước khi mở demo công khai. Xem [Groq Quickstart](https://console.groq.com/docs/quickstart) và [Rate Limits](https://console.groq.com/docs/rate-limits).
 
 ## Thông tin cần hoàn thiện trước khi nộp
 
-Trước khi nộp bài cho [MoMo Tech Contest](https://techday.momo.vn/topic.html), nhóm cần ghi lại công nghệ và cách chạy thực tế, các tài sản có sẵn từ trước, thư viện mã nguồn mở, công cụ AI và nguồn dữ liệu đã dùng. Những thông tin này chưa thể điền khi repo chỉ có khung dự án.
+Trước khi nộp bài cho [MoMo Tech Contest](https://techday.momo.vn/topic.html), nhóm cần cập nhật công nghệ và lệnh chạy của ứng dụng thực tế, các tài sản có sẵn từ trước, thư viện mã nguồn mở, công cụ AI và nguồn dữ liệu đã dùng. Phần thử kết nối đã dùng Python, `groq`, `python-dotenv` và model `openai/gpt-oss-20b`; kết quả được ghi tại [docs/a5-llm-smoke.md](docs/a5-llm-smoke.md).
 
 Xem [kế hoạch kiểm thử](tests/README.md) và [chỉ mục tài liệu](docs/README.md) để theo dõi việc triển khai.
