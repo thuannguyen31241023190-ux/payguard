@@ -1,0 +1,21 @@
+# Kế hoạch kiểm thử PayGuard
+
+Chưa có mã kiểm thử trong thư mục này. Các trường hợp dưới đây là mục tiêu cho bản đầu tiên.
+
+| Mã | Kịch bản trên shop mẫu | Kết quả mong đợi |
+| --- | --- | --- |
+| T1 | IPN thiếu chữ ký hoặc có chữ ký sai. | Từ chối thông báo; đơn hàng không chuyển sang đã thanh toán. |
+| T2 | IPN có chữ ký hợp lệ trong môi trường mô phỏng nhưng `orderId` hoặc `amount` khác đơn đã lưu. | Từ chối cập nhật thanh toán; ghi rõ trường không khớp. |
+| T3 | IPN có chữ ký hợp lệ, khớp đơn đã lưu và có `resultCode = 0`. | Đơn chuyển sang đã thanh toán. |
+| T4 | IPN có chữ ký hợp lệ và khớp đơn nhưng `resultCode` biểu thị giao dịch không thành công. | Không đánh dấu đơn đã thanh toán. |
+
+Việc kiểm tra chữ ký, đối chiếu `partnerCode`, `orderId`, `amount` và xử lý `resultCode` dựa trên [tài liệu IPN của MoMo](https://developers.momo.vn/v3/vi/docs/payment/api/result-handling/notification/). T1 và T2 là hai tình huống lỗi nhóm chọn để minh họa; T3 và T4 giúp kiểm tra luồng thành công và giao dịch thất bại.
+
+## Kiểm chứng phần AI
+
+- Viết các đoạn mã mẫu: một đoạn có lỗi, một đoạn xử lý đúng và một đoạn thiếu ngữ cảnh. Ghi trước kết quả mong đợi và dòng mã liên quan.
+- Kiểm tra nhận xét của AI có dẫn đúng mã đầu vào và nói rõ khi thiếu ngữ cảnh. Không coi nhận xét tĩnh là lỗi đã xác nhận.
+- Kiểm tra bí mật mẫu được che trước khi gửi sang dịch vụ AI; không dùng khóa thật trong dữ liệu kiểm thử.
+- Nếu có gợi ý sửa, chỉ ghi “đã kiểm chứng” sau khi áp dụng vào mã mẫu và chạy lại bài kiểm thử.
+
+Mã người dùng dán vào không được thực thi. Bài kiểm thử không gửi yêu cầu đến hệ thống hay URL của bên thứ ba. Khi viết xong mã kiểm thử, bổ sung lệnh chạy và dữ liệu mẫu vào file này.
