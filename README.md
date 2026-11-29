@@ -2,7 +2,7 @@
 
 PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản phẩm hướng đến việc giúp lập trình viên kiểm tra cách ứng dụng xử lý thông báo thanh toán (IPN) của MoMo. Nhóm dùng một cửa hàng mẫu và giao dịch mô phỏng để minh họa; PayGuard không phải sản phẩm của MoMo.
 
-**Hiện trạng:** repo có khung mã Python và một script đã gọi thử Groq thành công; [kết quả A5](docs/a5-llm-smoke.md) ghi lại phản hồi và số token. Ứng dụng chính, bài kiểm thử tự động và bản demo trực tuyến chưa được triển khai. Phần chức năng dưới đây là kế hoạch xây dựng.
+**Hiện trạng:** shop mẫu đã có giao diện, API tạo hai đơn độc lập và lưu trạng thái vào SQLite. Có bản xử lý IPN cố ý mắc lỗi và bản đã sửa để so sánh trên dữ liệu mô phỏng. Phần rà soát mã bằng AI chưa được nối vào web; [kết quả A5](docs/a5-llm-smoke.md) chỉ xác nhận đã gọi thử Groq.
 
 ## Bài toán
 
@@ -10,12 +10,12 @@ Theo [tài liệu IPN của MoMo](https://developers.momo.vn/v3/vi/docs/payment/
 
 Các lỗi trong bản mô phỏng không phản ánh tình trạng của bất kỳ cửa hàng hoặc hệ thống thanh toán thực tế nào.
 
-## Bản đầu tiên dự định làm gì?
+## Phạm vi sản phẩm
 
-1. **Cửa hàng mẫu:** lưu đơn hàng và nhận IPN mô phỏng. Đơn chỉ chuyển sang trạng thái đã thanh toán khi chữ ký, thông tin đơn hàng và trạng thái giao dịch đều hợp lệ.
-2. **Hai tình huống lỗi chính:** IPN thiếu hoặc sai chữ ký; IPN được ký hợp lệ trong môi trường mô phỏng nhưng `orderId` hoặc `amount` không khớp đơn đã lưu. Cả hai phải bị từ chối.
-3. **Rà soát mã bằng AI:** người dùng dán mã nguồn để nhận nhận xét, vị trí mã liên quan, mức độ chắc chắn và gợi ý sửa. Kết quả này chỉ là phân tích tĩnh.
-4. **Kiểm chứng:** hiển thị riêng nhận xét của AI và kết quả chạy thử trên cửa hàng mẫu. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
+1. **Cửa hàng mẫu (đã có):** server tạo đơn với giá cố định, lưu trạng thái vào SQLite và hiển thị trạng thái trước/sau IPN mô phỏng cho hai bản xử lý.
+2. **Hai tình huống lỗi (đã có trong demo nội bộ):** IPN sai chữ ký; IPN được ký hợp lệ bằng khóa giả lập nhưng số tiền không khớp đơn đã lưu. Bản cố ý mắc lỗi xác nhận đơn; bản sửa từ chối.
+3. **Rà soát mã bằng AI (chưa nối vào web):** người dùng dán mã nguồn để nhận nhận xét, vị trí mã liên quan, mức độ chắc chắn và gợi ý sửa. Kết quả này chỉ là phân tích tĩnh.
+4. **Trình bày bằng chứng (đang hoàn thiện):** tách nhận xét AI khỏi kết quả chạy thử shop mẫu. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
 
 Kiểm tra IPN lặp, xuất PDF và tích hợp CI/CD nằm ngoài hai tình huống lỗi chính; tài liệu sẽ được cập nhật nếu nhóm triển khai các phần này.
 
@@ -30,9 +30,11 @@ Kiểm tra IPN lặp, xuất PDF và tích hợp CI/CD nằm ngoài hai tình hu
 
 | Đường dẫn | Nội dung hiện tại |
 | --- | --- |
-| `app/main.py` | Khung ứng dụng; chưa có triển khai. |
+| `app/main.py` | Trang shop mẫu và API chạy tình huống IPN nội bộ. |
+| `app/db.py` | Lưu đơn hàng và kết quả chạy trong SQLite. |
+| `app/ipn_demo.py` | Hai bản xử lý IPN mô phỏng để so sánh. |
 | `app/llm_smoke.py` | Thử gọi model `openai/gpt-oss-20b` qua Groq API. |
-| `tests/README.md` | Các tình huống cần kiểm thử. |
+| `tests/` | Kiểm thử logic IPN và API shop mẫu. |
 | `docs/README.md` | Nguồn tham khảo và tài liệu cần bổ sung. |
 | `.env.example` | Tên biến `GROQ_API_KEY` với giá trị mẫu. |
 | `.gitignore` | Các tệp môi trường, cache và đầu ra cục bộ không đưa vào Git. |
@@ -58,7 +60,26 @@ Không chép khóa vào mã nguồn hoặc commit `.env`. Chạy phép thử b�
 & ".\.venv\Scripts\python.exe" -m app.llm_smoke
 ```
 
-Khi thành công, terminal in tên model, phản hồi và số token đã dùng. Script này chỉ kiểm tra kết nối; `app/main.py` vẫn chưa có ứng dụng để chạy. Model và giới hạn sử dụng cần được kiểm tra lại trong tài khoản Groq trước khi mở demo công khai. Xem [Groq Quickstart](https://console.groq.com/docs/quickstart) và [Rate Limits](https://console.groq.com/docs/rate-limits).
+Khi thành công, terminal in tên model, phản hồi và số token đã dùng. Script này chỉ kiểm tra kết nối, chưa phân tích mã trong ứng dụng web. Model và giới hạn sử dụng cần được kiểm tra lại trong tài khoản Groq trước khi mở chức năng AI công khai. Xem [Groq Quickstart](https://console.groq.com/docs/quickstart) và [Rate Limits](https://console.groq.com/docs/rate-limits).
+
+## Chạy và kiểm chứng shop mẫu
+
+Tại thư mục gốc repo, cài các thư viện của ứng dụng và chạy server:
+
+```powershell
+& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
+& ".\.venv\Scripts\python.exe" -m uvicorn app.main:app --reload
+```
+
+Mở `http://127.0.0.1:8000`. Tình huống mặc định là **IPN có chữ ký sai**. Bấm **Tạo đơn và chạy thử**: cả hai đơn bắt đầu ở `PENDING`; bản lỗi chuyển sang `PAID`, bản sửa vẫn `PENDING`. Chọn **Chữ ký hợp lệ, số tiền không khớp** và chạy lại để thấy cùng sự khác biệt. Tải lại trang: kết quả lần thử gần nhất được đọc lại từ SQLite trên server. Mã đơn trong hai cột phải khác nhau.
+
+Có thể xem trạng thái một đơn trực tiếp tại `GET /api/orders/{order_id}`. Chạy bộ kiểm thử bằng:
+
+```powershell
+& ".\.venv\Scripts\python.exe" -m unittest discover -s tests -p "test_*.py" -v
+```
+
+File `data/payguard.sqlite3` là dữ liệu chạy cục bộ và được Git bỏ qua. Nếu triển khai trên dịch vụ có ổ đĩa tạm, dữ liệu có thể mất sau khi khởi động lại hoặc triển khai lại; cần cấu hình nơi lưu bền vững cho bản demo trực tuyến. Không gửi IPN đến hệ thống bên ngoài: chữ ký mô phỏng ở đây không phải định dạng chữ ký MoMo. Demo hiện chỉ xử lý `resultCode = 0`; mã `9000` chưa được mô phỏng vì [cách xử lý phụ thuộc `autoCapture`](https://developers.momo.vn/v3/vi/docs/payment/api/result-handling/resultcode/).
 
 ## Thông tin cần hoàn thiện trước khi nộp
 

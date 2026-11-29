@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử PayGuard
 
-Chưa có mã kiểm thử trong thư mục này. Các trường hợp dưới đây là mục tiêu cho bản đầu tiên.
+`test_ipn_demo.py` kiểm tra hai bản xử lý IPN trên dữ liệu mô phỏng. `test_shop.py` gọi API, kiểm tra trạng thái hai đơn độc lập và đọc lại kết quả từ SQLite. Chạy bằng lệnh trong [README chính](../README.md). Các trường hợp dưới đây là tiêu chí của bản đầu tiên.
 
 ## Thử kết nối LLM
 

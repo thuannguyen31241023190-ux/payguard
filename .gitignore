@@ -14,6 +14,7 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+data/
 
 # Windows system files
 Thumbs.db
