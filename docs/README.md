@@ -1,12 +1,12 @@
 # Tài liệu PayGuard
 
-Thư mục này có [báo cáo demo IPN C2–C6](bao-cao-demo-ipn-c2-c6.md) và [kết quả thử kết nối LLM A5](a5-llm-smoke.md). Các tài liệu khác sẽ được viết cùng với chức năng tương ứng để nội dung khớp với mã và kết quả chạy thử.
+Thư mục này có [báo cáo demo IPN C2–C4](bao-cao-demo-ipn-c2-c4.md) và [kết quả thử kết nối LLM A5](a5-llm-smoke.md). Các tài liệu khác sẽ được viết cùng với chức năng tương ứng để nội dung khớp với mã và kết quả chạy thử.
 
 ## Tài liệu cần bổ sung
 
 | Tài liệu | Nội dung cần ghi |
 | --- | --- |
-| Luồng shop mẫu và IPN | Phần đã chạy được ghi trong [báo cáo C2–C6](bao-cao-demo-ipn-c2-c6.md); có thể bổ sung sơ đồ khi luồng thay đổi. |
+| Luồng shop mẫu và IPN | Phần đã chạy được ghi trong [báo cáo C2–C4](bao-cao-demo-ipn-c2-c4.md); có thể bổ sung sơ đồ khi luồng thay đổi. |
 | Các tình huống thử nghiệm | C3 và C4 đã có kết quả JSON; các ca khác tiếp tục ghi theo đầu vào, kết quả mong đợi và thực tế. |
 | Rà soát mã | Dữ liệu gửi cho AI, cách che bí mật, cách dẫn vị trí mã và cách ghi nhận trường hợp thiếu ngữ cảnh. |
 | Cài đặt và sử dụng | Phiên bản Python, thư viện, biến môi trường, lệnh chạy và địa chỉ demo. |

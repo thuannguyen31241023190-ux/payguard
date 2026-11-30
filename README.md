@@ -2,7 +2,7 @@
 
 PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản phẩm hướng đến việc giúp lập trình viên kiểm tra cách ứng dụng xử lý thông báo thanh toán (IPN) của MoMo. Nhóm dùng một cửa hàng mẫu và giao dịch mô phỏng để minh họa; PayGuard không phải sản phẩm của MoMo.
 
-**Hiện trạng:** shop mẫu đã có giao diện, API tạo hai đơn độc lập và lưu trạng thái vào SQLite. Có bản xử lý IPN cố ý mắc lỗi và bản đã sửa để so sánh trên dữ liệu mô phỏng. Web hiển thị đầu vào, điều kiện mong đợi, kết quả, liên kết tới dữ liệu đã lưu và mã của hai hàm xử lý. [Báo cáo demo C2–C6](docs/bao-cao-demo-ipn-c2-c6.md) ghi rõ phần đã kiểm chứng và phần còn thiếu. Phần rà soát mã bằng AI chưa được nối vào web; [kết quả A5](docs/a5-llm-smoke.md) chỉ xác nhận đã gọi thử Groq.
+**Hiện trạng:** shop mẫu đã có giao diện, API tạo hai đơn độc lập và lưu trạng thái vào SQLite. Có bản xử lý IPN cố ý mắc lỗi và bản đã sửa để so sánh trên dữ liệu mô phỏng. Web hiển thị đầu vào, điều kiện mong đợi, kết quả, liên kết tới dữ liệu đã lưu và mã của hai hàm xử lý. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) ghi lại các kết quả đã kiểm chứng. Phần rà soát mã bằng AI chưa được nối vào web; [kết quả A5](docs/a5-llm-smoke.md) chỉ xác nhận đã gọi thử Groq.
 
 ## Bài toán
 
@@ -15,7 +15,7 @@ Các lỗi trong bản mô phỏng không phản ánh tình trạng của bất 
 1. **Cửa hàng mẫu (đã có):** server tạo đơn với giá cố định, lưu trạng thái vào SQLite và hiển thị trạng thái trước/sau IPN mô phỏng cho hai bản xử lý.
 2. **Hai tình huống lỗi (đã có trong demo nội bộ):** IPN sai chữ ký; IPN được ký hợp lệ bằng khóa giả lập nhưng số tiền không khớp đơn đã lưu. Bản cố ý mắc lỗi xác nhận đơn; bản sửa từ chối.
 3. **Rà soát mã bằng AI (chưa nối vào web):** người dùng dán mã nguồn để nhận nhận xét, vị trí mã liên quan, mức độ chắc chắn và gợi ý sửa. Kết quả này chỉ là phân tích tĩnh.
-4. **Trình bày bằng chứng (đang hoàn thiện):** trang đã trình bày rõ bằng chứng kiểm thử shop mẫu. Nhận xét AI chưa có trên web, nên phần tách hai loại bằng chứng chưa hoàn thành. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
+4. **Trình bày bằng chứng (đang hoàn thiện):** tách nhận xét AI khỏi kết quả chạy thử shop mẫu. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
 
 Kiểm tra IPN lặp, xuất PDF và tích hợp CI/CD nằm ngoài hai tình huống lỗi chính; tài liệu sẽ được cập nhật nếu nhóm triển khai các phần này.
 

@@ -1,4 +1,4 @@
-# Báo cáo demo kiểm thử IPN C2 đến C6
+# Báo cáo demo kiểm thử IPN C2 đến C4
 
 Ngày cập nhật: 30/11/2026. Phạm vi: cửa hàng và IPN mô phỏng do nhóm viết, chạy cục bộ bằng FastAPI và SQLite. Không có giao dịch MoMo thật, không kiểm thử mã hoặc URL do người dùng đưa vào.
 
@@ -20,10 +20,5 @@ Trong lượt kiểm tra hiện tại, `python -m unittest discover -s tests -p 
 4. Xem **Kết quả thực tế**: bản lỗi chấp nhận và chuyển `PAID`; bản sửa từ chối và giữ `PENDING`. Liên kết dưới hai cột cho phép đọc lại lần thử và từng đơn từ máy chủ.
 5. Xem **Mã nguồn tạo ra kết quả**: hàm `process_ipn_flawed` chỉ dựa vào `resultCode = 0`; hàm `process_ipn_fixed` xác minh chữ ký và đối chiếu dữ liệu đơn. Dòng liên quan được tô màu; đoạn mã được đọc từ phiên bản Python hiện đang chạy.
 6. Chạy thêm **Chữ ký và dữ liệu đều hợp lệ** để thấy cả hai bản chấp nhận IPN hợp lệ. Nếu ứng dụng được cập nhật sau một lần thử cũ, mã nguồn hiện tại có thể khác mã đã chạy ở lần thử đó.
-
-## Phần chưa hoàn thành
-
-- **C5:** web chưa nhận mã nguồn của người dùng, chưa gọi AI để phân tích mã, chưa có nhận định hoặc đề xuất sửa của AI. Mã hiển thị trên web là mã demo do nhóm viết và đã được chạy trong phép thử IPN.
-- **C6:** giao diện đã gắn nhãn kết quả trên là kiểm thử động shop mẫu và nói rõ AI chưa được tích hợp. Chưa có khu vực báo cáo phân tích tĩnh thực tế để đặt cạnh kết quả kiểm thử; vì vậy C6 chưa hoàn thành đầy đủ.
 
 Không dùng kết quả C2–C4 để khẳng định PayGuard đã phát hiện lỗi trong website bất kỳ. Chữ ký của bản mô phỏng có định dạng riêng, không phải chữ ký MoMo.
