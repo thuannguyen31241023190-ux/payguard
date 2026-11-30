@@ -24,7 +24,13 @@ PARTNER_CODE = "PAYGUARD_DEMO"
 
 
 class DemoRequest(BaseModel):
-    scenario: Literal["invalid_signature", "amount_mismatch", "valid"]
+    scenario: Literal[
+        "missing_signature",
+        "invalid_signature",
+        "wrong_signature_digest",
+        "amount_mismatch",
+        "valid",
+    ]
 
 
 def _run_result(run_id: str) -> dict:
@@ -96,9 +102,16 @@ def run_demo(request: DemoRequest):
             "amount": sent_amount,
             "resultCode": 0,
         }
-        ipn["signature"] = (
-            "invalid" if request.scenario == "invalid_signature" else sign_demo_ipn(ipn, demo_secret)
-        )
+        if request.scenario == "missing_signature":
+            pass  # The synthetic IPN deliberately has no signature field.
+        elif request.scenario == "invalid_signature":
+            ipn["signature"] = "invalid"
+        elif request.scenario == "wrong_signature_digest":
+            valid_signature = sign_demo_ipn(ipn, demo_secret)
+            replacement = "0" if valid_signature[0] != "0" else "1"
+            ipn["signature"] = replacement + valid_signature[1:]
+        else:
+            ipn["signature"] = sign_demo_ipn(ipn, demo_secret)
 
         decision = (
             process_ipn_flawed(order_for_handler, ipn)
@@ -186,7 +199,9 @@ def home():
     <p>Máy chủ tạo hai đơn độc lập: một đơn dùng bản xử lý lỗi cố ý, một đơn dùng bản đã sửa. Cả hai nhận cùng loại tình huống IPN mô phỏng.</p>
     <label for="scenario">Tình huống</label>
     <select id="scenario">
-      <option value="invalid_signature">IPN có chữ ký sai</option>
+      <option value="missing_signature">IPN thiếu chữ ký</option>
+      <option value="invalid_signature">IPN có chữ ký sai định dạng</option>
+      <option value="wrong_signature_digest">IPN có chữ ký sai giá trị</option>
       <option value="amount_mismatch">Chữ ký hợp lệ, số tiền không khớp</option>
       <option value="valid">IPN hợp lệ</option>
     </select>
@@ -212,7 +227,13 @@ def home():
 <script>
   const labels = {PENDING: 'Chờ thanh toán', PAID: 'Đã thanh toán'};
   const reasons = {accepted: 'Đã chấp nhận', invalid_signature: 'Từ chối: chữ ký sai', order_data_mismatch: 'Từ chối: dữ liệu đơn không khớp', payment_not_successful: 'Từ chối: giao dịch chưa thành công', result_code_not_modeled: 'Chưa mô phỏng mã kết quả này', order_not_pending: 'Từ chối: đơn không còn chờ', invalid_order: 'Từ chối: đơn không hợp lệ'};
-  const scenarioLabels = {invalid_signature: 'Chữ ký sai', amount_mismatch: 'Số tiền không khớp', valid: 'IPN hợp lệ'};
+  const scenarioLabels = {
+    missing_signature: 'Thiếu chữ ký',
+    invalid_signature: 'Chữ ký sai định dạng',
+    wrong_signature_digest: 'Chữ ký sai giá trị',
+    amount_mismatch: 'Số tiền không khớp',
+    valid: 'IPN hợp lệ'
+  };
   const message = document.getElementById('message');
   const button = document.getElementById('run');
 

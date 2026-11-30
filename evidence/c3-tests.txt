@@ -1,0 +1,15 @@
+test_absent_signature_only_fools_flawed_handler (test_ipn_demo.DemoIPNTests.test_absent_signature_only_fools_flawed_handler) ... ok
+test_bad_or_missing_signature_only_fools_flawed_handler (test_ipn_demo.DemoIPNTests.test_bad_or_missing_signature_only_fools_flawed_handler) ... ok
+test_malformed_signed_fields_are_rejected_without_crashing (test_ipn_demo.DemoIPNTests.test_malformed_signed_fields_are_rejected_without_crashing) ... ok
+test_paid_order_cannot_be_paid_again_by_fixed_handler (test_ipn_demo.DemoIPNTests.test_paid_order_cannot_be_paid_again_by_fixed_handler) ... ok
+test_signed_amount_or_order_id_mismatch_only_fools_flawed_handler (test_ipn_demo.DemoIPNTests.test_signed_amount_or_order_id_mismatch_only_fools_flawed_handler) ... ok
+test_unmodeled_authorization_result_is_not_treated_as_paid (test_ipn_demo.DemoIPNTests.test_unmodeled_authorization_result_is_not_treated_as_paid) ... ok
+test_valid_ipn_is_accepted_by_both_handlers (test_ipn_demo.DemoIPNTests.test_valid_ipn_is_accepted_by_both_handlers) ... ok
+test_wrong_hex_digest_only_fools_flawed_handler (test_ipn_demo.DemoIPNTests.test_wrong_hex_digest_only_fools_flawed_handler) ... ok
+test_each_scenario_persists_two_independent_orders (test_shop.ShopTests.test_each_scenario_persists_two_independent_orders) ... ok
+test_shop_page_shows_demo_controls (test_shop.ShopTests.test_shop_page_shows_demo_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.296s
+
+OK

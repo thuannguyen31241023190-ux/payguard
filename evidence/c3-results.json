@@ -1,0 +1,69 @@
+{
+  "task": "C3",
+  "executed_at_utc": "2026-11-30T14:22:17.187554+00:00",
+  "environment": "FastAPI TestClient with temporary local SQLite database",
+  "scope": "PayGuard internal simulated IPN; no external URL or real MoMo payment",
+  "results": [
+    {
+      "scenario": "missing_signature",
+      "run_id": "88dd03f8bd5642648c3edf9f973e14cc",
+      "stored_run_reloaded": true,
+      "observed": {
+        "flawed": {
+          "before": "PENDING",
+          "after": "PAID",
+          "accepted": true,
+          "reason": "accepted"
+        },
+        "fixed": {
+          "before": "PENDING",
+          "after": "PENDING",
+          "accepted": false,
+          "reason": "invalid_signature"
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "invalid_signature",
+      "run_id": "97cb339ed73c4444b5f04199f156756b",
+      "stored_run_reloaded": true,
+      "observed": {
+        "flawed": {
+          "before": "PENDING",
+          "after": "PAID",
+          "accepted": true,
+          "reason": "accepted"
+        },
+        "fixed": {
+          "before": "PENDING",
+          "after": "PENDING",
+          "accepted": false,
+          "reason": "invalid_signature"
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "wrong_signature_digest",
+      "run_id": "d799f6a7d4ef4c3b80bcbc516317e863",
+      "stored_run_reloaded": true,
+      "observed": {
+        "flawed": {
+          "before": "PENDING",
+          "after": "PAID",
+          "accepted": true,
+          "reason": "accepted"
+        },
+        "fixed": {
+          "before": "PENDING",
+          "after": "PENDING",
+          "accepted": false,
+          "reason": "invalid_signature"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

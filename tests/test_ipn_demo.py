@@ -41,6 +41,29 @@ class DemoIPNTests(unittest.TestCase):
                 self.assertEqual(fixed["reason"], "invalid_signature")
                 self.assertEqual(fixed["new_status"], "PENDING")
 
+    def test_absent_signature_only_fools_flawed_handler(self):
+        ipn = dict(self.ipn)
+        ipn.pop("signature")
+
+        self.assertEqual(process_ipn_flawed(self.order, ipn)["new_status"], "PAID")
+        fixed = process_ipn_fixed(self.order, ipn, SECRET)
+        self.assertFalse(fixed["accepted"])
+        self.assertEqual(fixed["reason"], "invalid_signature")
+        self.assertEqual(fixed["new_status"], "PENDING")
+
+    def test_wrong_hex_digest_only_fools_flawed_handler(self):
+        ipn = dict(self.ipn)
+        valid_signature = ipn["signature"]
+        replacement = "0" if valid_signature[0] != "0" else "1"
+        ipn["signature"] = replacement + valid_signature[1:]
+
+        self.assertEqual(len(ipn["signature"]), 64)
+        self.assertEqual(process_ipn_flawed(self.order, ipn)["new_status"], "PAID")
+        fixed = process_ipn_fixed(self.order, ipn, SECRET)
+        self.assertFalse(fixed["accepted"])
+        self.assertEqual(fixed["reason"], "invalid_signature")
+        self.assertEqual(fixed["new_status"], "PENDING")
+
     def test_signed_amount_or_order_id_mismatch_only_fools_flawed_handler(self):
         for field, value in (("amount", 2000), ("orderId", "ORDER-2")):
             with self.subTest(field=field):

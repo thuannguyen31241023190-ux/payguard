@@ -33,10 +33,14 @@ class ShopTests(unittest.TestCase):
         self.assertIn("Cửa hàng Mây", response.text)
         self.assertIn("Trước IPN", response.text)
         self.assertIn("Sau IPN", response.text)
+        self.assertIn('value="missing_signature"', response.text)
+        self.assertIn('value="wrong_signature_digest"', response.text)
 
     def test_each_scenario_persists_two_independent_orders(self):
         expected = {
+            "missing_signature": ("PAID", "PENDING", "invalid_signature"),
             "invalid_signature": ("PAID", "PENDING", "invalid_signature"),
+            "wrong_signature_digest": ("PAID", "PENDING", "invalid_signature"),
             "amount_mismatch": ("PAID", "PENDING", "order_data_mismatch"),
             "valid": ("PAID", "PAID", "accepted"),
         }
