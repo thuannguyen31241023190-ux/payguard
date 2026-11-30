@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayGuard | Kiểm thử IPN mô phỏng</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #172333; background: #f4f6f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: auto; padding: 28px 18px 70px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    h2 { font-size: 1.3rem; margin: 0 0 14px; }
+    h3 { font-size: 1.08rem; margin: 0 0 10px; }
+    p, li { line-height: 1.55; }
+    .muted { color: #536174; }
+    .lead { max-width: 760px; margin-top: 0; }
+    .panel, .card { background: white; border: 1px solid #d7dfe8; border-radius: 12px; padding: 22px; }
+    .panel { margin-top: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .steps { margin: 0; padding-left: 23px; }
+    .steps li { margin: 5px 0; }
+    label { display: block; font-weight: 700; margin: 18px 0 8px; }
+    select, button { font: inherit; padding: 11px 13px; border-radius: 8px; }
+    select { width: 100%; max-width: 500px; background: white; border: 1px solid #a9b7c6; }
+    button { display: block; margin-top: 16px; background: #163e77; color: white; border: 0; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .case-note { margin: 14px 0 0; color: #394c61; }
+    .status { min-height: 1.4em; }
+    .banner { border-left: 5px solid #8a4b0a; background: #fff7e9; padding: 12px 15px; margin: 15px 0; }
+    .banner.ok { border-color: #176445; background: #eef8f2; }
+    .badge { display: inline-block; border-radius: 6px; padding: 3px 8px; font-size: .88rem; font-weight: 700; }
+    .badge.bad { background: #fdeaea; color: #992d2d; }
+    .badge.good { background: #e8f6ee; color: #176445; }
+    dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin-bottom: 0; }
+    dt { color: #536174; }
+    dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .panel a { color: #154f84; }
+    .code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+    .code-card { min-width: 0; }
+    pre { margin: 12px 0 0; padding: 12px 0; overflow: auto; background: #172333; color: #e9f0f8; border-radius: 8px; font-size: .83rem; line-height: 1.48; }
+    .code-line { display: block; padding: 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code-line.focus { background: #70522b; }
+    .line-number { display: inline-block; width: 3.5em; color: #a8bdd3; user-select: none; }
+    .small { font-size: .91rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) { .panel, .card { padding: 16px; } .code-grid { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PayGuard</h1>
+  <p class="lead muted">Kiểm thử cách một cửa hàng mẫu xử lý thông báo thanh toán IPN. Mọi đơn hàng, chữ ký và IPN trên trang này đều do nhóm tạo để mô phỏng; không có giao dịch MoMo thật.</p>
+
+  <section class="panel" aria-labelledby="method-title">
+    <h2 id="method-title">Bài kiểm thử diễn ra như thế nào?</h2>
+    <ol class="steps">
+      <li>Máy chủ tạo hai đơn riêng biệt, cùng giá 100.000 đ và trạng thái <strong>chờ thanh toán</strong>.</li>
+      <li>Máy chủ tạo IPN theo tình huống đã chọn rồi đưa cho hai hàm xử lý trong <code>app/ipn_demo.py</code>.</li>
+      <li>Mỗi hàm quyết định chấp nhận hay từ chối. Chỉ đơn có IPN được chấp nhận mới chuyển sang <strong>đã thanh toán</strong>.</li>
+      <li>Trang đối chiếu kết quả với điều kiện an toàn, hiển thị dữ liệu đầu vào, mã nguồn đã chạy và liên kết tới trạng thái lưu trong SQLite.</li>
+    </ol>
+    <p class="small muted">Đây là kiểm thử động với mã mô phỏng của nhóm. Chức năng AI rà soát mã của người dùng chưa được nối vào trang web.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="run-title">
+    <h2 id="run-title">Chọn tình huống và chạy thử</h2>
+    <p><strong>Cửa hàng Mây</strong> bán sổ tay mẫu với giá 100.000 đ.</p>
+    <label for="scenario">Dữ liệu IPN cần kiểm tra</label>
+    <select id="scenario">
+      <option value="missing_signature">Thiếu chữ ký</option>
+      <option value="invalid_signature">Chữ ký sai định dạng</option>
+      <option value="wrong_signature_digest">Chữ ký sai giá trị</option>
+      <option value="amount_mismatch">Chữ ký hợp lệ nhưng số tiền không khớp</option>
+      <option value="order_id_mismatch">Chữ ký hợp lệ nhưng mã đơn không khớp</option>
+      <option value="valid">Chữ ký và dữ liệu đều hợp lệ</option>
+    </select>
+    <p id="case-preview" class="case-note"></p>
+    <button id="run" type="button">Tạo hai đơn và kiểm thử</button>
+    <p id="message" class="status" role="status"></p>
+  </section>
+
+  <div id="report" hidden>
+    <section class="panel" aria-labelledby="verdict-title">
+      <h2 id="verdict-title">1. Kết luận của lần thử</h2>
+      <p id="run-label"></p>
+      <p><strong>Điều kiện an toàn mong đợi:</strong> <span id="expected"></span></p>
+      <div id="verdict" class="banner"></div>
+      <p id="why"></p>
+      <p class="small muted">“Đạt” ở đây nghĩa là hành vi của hàm phù hợp với tình huống mô phỏng. Nó không chứng nhận một hệ thống thanh toán thật là an toàn.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">2. Dữ liệu được đưa vào phép thử</h2>
+      <p id="input-change"></p>
+      <div class="grid">
+        <div class="card"><h3>Đơn của bản lỗi</h3><dl id="flawed-input"></dl></div>
+        <div class="card"><h3>Đơn của bản đã sửa</h3><dl id="fixed-input"></dl></div>
+      </div>
+      <p class="small muted">Mỗi đơn có mã riêng. Chữ ký được mô tả theo cách tạo ra nó; khóa ký mô phỏng không được hiển thị. Bản mô phỏng dùng định dạng chữ ký riêng, không phải định dạng chữ ký MoMo.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">3. Kết quả thực tế sau khi chạy mã</h2>
+      <div class="grid">
+        <div class="card"><h3>Bản xử lý lỗi cố ý <span id="flawed-badge"></span></h3><dl id="flawed-result"></dl></div>
+        <div class="card"><h3>Bản đã sửa <span id="fixed-badge"></span></h3><dl id="fixed-result"></dl></div>
+      </div>
+      <p id="evidence-links" class="small"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="source-title">
+      <h2 id="source-title">4. Mã nguồn tạo ra kết quả</h2>
+      <p id="code-explanation"></p>
+      <div class="code-grid">
+        <div class="card code-card"><h3>Bản lỗi: <code>process_ipn_flawed</code></h3><p class="small muted">Dòng được tô màu là chỗ bản lỗi quyết định dựa vào <code>resultCode</code>.</p><pre id="flawed-code" aria-label="Mã nguồn bản lỗi"></pre></div>
+        <div class="card code-card"><h3>Bản sửa: <code>process_ipn_fixed</code></h3><p class="small muted">Dòng được tô màu là kiểm tra liên quan trực tiếp đến tình huống.</p><pre id="fixed-code" aria-label="Mã nguồn bản đã sửa"></pre></div>
+      </div>
+      <p class="small muted">Đoạn mã trên được đọc từ phiên bản Python hiện đang chạy trên máy chủ. Nếu ứng dụng đã được cập nhật, mã hiện tại có thể khác mã đã chạy trong một lần thử cũ. Có thể mở <code>app/ipn_demo.py</code> trong repo để xem toàn bộ file và các bài kiểm thử trong <code>tests/</code>.</p>
+    </section>
+  </div>
+</main>
+<script>
+  const preview = {
+    missing_signature: 'Bỏ hẳn trường signature. Đơn phải tiếp tục chờ thanh toán.',
+    invalid_signature: 'Gửi signature = "invalid". Đơn phải tiếp tục chờ thanh toán.',
+    wrong_signature_digest: 'Đổi một ký tự trong chữ ký hex. Đơn phải tiếp tục chờ thanh toán.',
+    amount_mismatch: 'Ký hợp lệ IPN 125.000 đ nhưng đơn lưu 100.000 đ. Đơn phải tiếp tục chờ thanh toán.',
+    order_id_mismatch: 'Ký hợp lệ IPN có mã đơn khác mã đang xử lý. Đơn phải tiếp tục chờ thanh toán.',
+    valid: 'Chữ ký và dữ liệu đều khớp. Đơn có thể chuyển sang đã thanh toán.'
+  };
+  const reasons = {
+    accepted: 'Chấp nhận IPN', invalid_signature: 'Từ chối: chữ ký không hợp lệ',
+    order_data_mismatch: 'Từ chối: dữ liệu đơn không khớp',
+    payment_not_successful: 'Từ chối: giao dịch chưa thành công',
+    result_code_not_modeled: 'Chưa mô phỏng mã kết quả này',
+    order_not_pending: 'Từ chối: đơn không còn chờ', invalid_order: 'Từ chối: đơn không hợp lệ'
+  };
+  const scenario = document.getElementById('scenario');
+  const message = document.getElementById('message');
+  const button = document.getElementById('run');
+  const money = value => `${value.toLocaleString('vi-VN')} đ`;
+  scenario.addEventListener('change', () => { document.getElementById('case-preview').textContent = preview[scenario.value]; });
+  document.getElementById('case-preview').textContent = preview[scenario.value];
+
+  function addPair(list, label, value) {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = value;
+    list.append(dt, dd);
+  }
+
+  function addLink(container, label, href) {
+    const link = document.createElement('a');
+    link.href = href; link.target = '_blank'; link.rel = 'noopener'; link.textContent = label;
+    container.append(link);
+  }
+
+  function renderCode(element, source) {
+    element.replaceChildren();
+    source.lines.forEach((line, index) => {
+      const lineNumber = source.first_line + index;
+      const row = document.createElement('span');
+      row.className = `code-line${lineNumber === source.focus_line ? ' focus' : ''}`;
+      const number = document.createElement('span'); number.className = 'line-number'; number.textContent = lineNumber;
+      row.append(number, document.createTextNode(line || ' '));
+      element.append(row);
+    });
+  }
+
+  async function show(data) {
+    const badInput = data.scenario !== 'valid';
+    const flawed = data.results.flawed;
+    const fixed = data.results.fixed;
+    const expectedStatus = badInput ? 'PENDING' : 'PAID';
+    const flawedPass = flawed.after === expectedStatus && flawed.accepted === !badInput;
+    const fixedPass = fixed.after === expectedStatus && fixed.accepted === !badInput;
+    document.getElementById('report').hidden = false;
+    document.getElementById('run-label').textContent = `Lần thử ${data.run_id} · ${data.test_case.name}`;
+    document.getElementById('expected').textContent = data.test_case.safe_result;
+    const verdict = document.getElementById('verdict');
+    verdict.className = `banner${fixedPass ? ' ok' : ''}`;
+    verdict.textContent = badInput
+      ? `Bản lỗi: ${flawedPass ? 'đạt' : 'không đạt'} · Bản đã sửa: ${fixedPass ? 'đạt' : 'không đạt'}. IPN không hợp lệ ${flawed.accepted ? 'vẫn được bản lỗi chấp nhận' : 'đã bị bản lỗi từ chối'}.`
+      : `Bản lỗi: ${flawedPass ? 'đạt' : 'không đạt'} · Bản đã sửa: ${fixedPass ? 'đạt' : 'không đạt'}. IPN hợp lệ cần được chấp nhận.`;
+    document.getElementById('why').textContent = data.test_case.check;
+    document.getElementById('input-change').textContent = data.test_case.change;
+
+    for (const variant of ['flawed', 'fixed']) {
+      const result = data.results[variant];
+      const passed = variant === 'flawed' ? flawedPass : fixedPass;
+      const input = document.getElementById(`${variant}-input`);
+      input.replaceChildren();
+      addPair(input, 'Mã đơn lưu', result.order_id);
+      addPair(input, 'Mã đơn trong IPN', result.sent_order_id);
+      addPair(input, 'Trạng thái đầu', 'Chờ thanh toán');
+      addPair(input, 'Số tiền đơn lưu', money(data.stored_amount));
+      addPair(input, 'Số tiền IPN', money(data.sent_amount));
+      addPair(input, 'resultCode IPN', '0 (mô phỏng thành công)');
+      addPair(input, 'Chữ ký IPN', data.test_case.signature);
+      const output = document.getElementById(`${variant}-result`);
+      output.replaceChildren();
+      addPair(output, 'Quyết định của hàm', reasons[result.reason] || result.reason);
+      addPair(output, 'Chấp nhận IPN', result.accepted ? 'Có' : 'Không');
+      addPair(output, 'Trước → sau', `${result.before} → ${result.after}`);
+      addPair(output, 'Mong đợi', expectedStatus);
+      const badge = document.getElementById(`${variant}-badge`);
+      badge.className = `badge ${passed ? 'good' : 'bad'}`;
+      badge.textContent = passed ? 'Đạt' : 'Không đạt';
+    }
+    const links = document.getElementById('evidence-links');
+    links.replaceChildren(document.createTextNode('Đối chiếu dữ liệu đã lưu: '));
+    addLink(links, 'lần thử', `/api/demo/runs/${encodeURIComponent(data.run_id)}`);
+    links.append(document.createTextNode(' · '));
+    addLink(links, 'đơn bản lỗi', `/api/orders/${encodeURIComponent(flawed.order_id)}`);
+    links.append(document.createTextNode(' · '));
+    addLink(links, 'đơn bản sửa', `/api/orders/${encodeURIComponent(fixed.order_id)}`);
+
+    document.getElementById('code-explanation').textContent = badInput
+      ? 'Bản lỗi chỉ nhìn resultCode = 0 rồi chấp nhận IPN. Bản sửa kiểm tra thêm điều kiện tương ứng trước khi đổi trạng thái đơn.'
+      : 'Cả hai bản đều chấp nhận tình huống hợp lệ; bản sửa còn kiểm tra chữ ký, dữ liệu đơn và trạng thái trước khi chấp nhận.';
+    try {
+      const response = await fetch(`/api/demo/source/${encodeURIComponent(data.scenario)}`);
+      if (!response.ok) throw new Error('Không đọc được mã nguồn');
+      const source = await response.json();
+      renderCode(document.getElementById('flawed-code'), source.flawed);
+      renderCode(document.getElementById('fixed-code'), source.fixed);
+    } catch (error) {
+      document.getElementById('code-explanation').textContent += ` Không tải được đoạn mã: ${error.message}.`;
+    }
+  }
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    message.textContent = 'Đang tạo đơn, gửi IPN mô phỏng và đọc lại trạng thái…';
+    try {
+      const response = await fetch('/api/demo/run', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({scenario: scenario.value})
+      });
+      if (!response.ok) throw new Error(`Máy chủ trả lỗi ${response.status}`);
+      const data = await response.json();
+      localStorage.setItem('payguard-last-run', data.run_id);
+      await show(data);
+      message.textContent = 'Đã hoàn tất. Xem kết luận, dữ liệu đầu vào, trạng thái lưu và mã nguồn bên dưới.';
+      document.getElementById('report').scrollIntoView({behavior: 'smooth'});
+    } catch (error) {
+      message.textContent = `Không chạy được: ${error.message}`;
+    } finally { button.disabled = false; }
+  });
+
+  const lastRun = localStorage.getItem('payguard-last-run');
+  if (lastRun) {
+    fetch(`/api/demo/runs/${encodeURIComponent(lastRun)}`)
+      .then(response => { if (!response.ok) throw new Error('Không tìm thấy lần thử trước'); return response.json(); })
+      .then(async data => { scenario.value = data.scenario; document.getElementById('case-preview').textContent = preview[scenario.value]; await show(data); message.textContent = 'Đã tải lại lần thử gần nhất từ máy chủ.'; })
+      .catch(() => { localStorage.removeItem('payguard-last-run'); });
+  }
+</script>
+</body>
+</html>

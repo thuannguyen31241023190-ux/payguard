@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử PayGuard
 
-`test_ipn_demo.py` kiểm tra hai bản xử lý IPN trên dữ liệu mô phỏng. `test_shop.py` gọi API, kiểm tra trạng thái hai đơn độc lập và đọc lại kết quả từ SQLite. Chạy bằng lệnh trong [README chính](../README.md). Các trường hợp dưới đây là tiêu chí của bản đầu tiên.
+`test_ipn_demo.py` kiểm tra hai bản xử lý IPN trên dữ liệu mô phỏng. `test_shop.py` gọi API, kiểm tra trạng thái hai đơn độc lập, đọc lại kết quả từ SQLite và đối chiếu đoạn mã hiển thị với hàm Python đang chạy. Chạy bằng lệnh trong [README chính](../README.md). Các trường hợp dưới đây là tiêu chí của bản đầu tiên.
 
 ## Thử kết nối LLM
 
@@ -13,11 +13,13 @@ Nếu Groq trả về `429`, kiểm tra hạn mức trên [trang Limits](https:/
 | Mã | Kịch bản trên shop mẫu | Kết quả mong đợi |
 | --- | --- | --- |
 | T1 | IPN thiếu chữ ký hoặc có chữ ký sai. | Từ chối thông báo; đơn hàng không chuyển sang đã thanh toán. |
-| T2 | IPN có chữ ký hợp lệ trong môi trường mô phỏng nhưng `orderId` hoặc `amount` khác đơn đã lưu. | Từ chối cập nhật thanh toán; ghi rõ trường không khớp. |
+| T2 | IPN có chữ ký hợp lệ trong môi trường mô phỏng nhưng `orderId` hoặc `amount` khác đơn đã lưu. | Từ chối cập nhật thanh toán; hiển thị giá trị IPN và đơn lưu để đối chiếu. |
 | T3 | IPN có chữ ký hợp lệ, khớp đơn đã lưu và có `resultCode = 0`. | Đơn chuyển sang đã thanh toán. |
 | T4 | IPN có chữ ký hợp lệ và khớp đơn nhưng `resultCode` biểu thị giao dịch không thành công. | Không đánh dấu đơn đã thanh toán. |
 
 Việc kiểm tra chữ ký, đối chiếu `partnerCode`, `orderId`, `amount` và xử lý `resultCode` dựa trên [tài liệu IPN của MoMo](https://developers.momo.vn/v3/vi/docs/payment/api/result-handling/notification/). T1 và T2 là hai tình huống lỗi nhóm chọn để minh họa; T3 và T4 giúp kiểm tra luồng thành công và giao dịch thất bại.
+
+Để tạo lại bằng chứng C3 và C4 trong cơ sở dữ liệu tạm, chạy `python -m tests.save_c3_evidence` và `python -m tests.save_c4_evidence`. Kết quả nằm tại [C3](../evidence/c3-results.json) và [C4](../evidence/c4-results.json). Hai script không gọi dịch vụ thanh toán bên ngoài.
 
 ## Kiểm chứng phần AI
 

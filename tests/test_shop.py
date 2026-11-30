@@ -31,10 +31,33 @@ class ShopTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("Cửa hàng Mây", response.text)
-        self.assertIn("Trước IPN", response.text)
-        self.assertIn("Sau IPN", response.text)
+        self.assertIn("Bài kiểm thử diễn ra như thế nào?", response.text)
+        self.assertIn("Dữ liệu được đưa vào phép thử", response.text)
+        self.assertIn("Kết quả thực tế sau khi chạy mã", response.text)
+        self.assertIn("Mã nguồn tạo ra kết quả", response.text)
+        self.assertIn("chưa được nối vào trang web", response.text)
         self.assertIn('value="missing_signature"', response.text)
         self.assertIn('value="wrong_signature_digest"', response.text)
+        self.assertIn('value="order_id_mismatch"', response.text)
+
+    def test_source_endpoint_matches_running_handlers(self):
+        for scenario, expected_check in (
+            ("missing_signature", "verify_demo_signature"),
+            ("amount_mismatch", '"amount"'),
+            ("order_id_mismatch", '"amount"'),
+        ):
+            with self.subTest(scenario=scenario):
+                response = self.client.get(f"/api/demo/source/{scenario}")
+                self.assertEqual(response.status_code, 200)
+                source = response.json()
+                self.assertEqual(source["flawed"]["path"], "app/ipn_demo.py")
+                for variant in ("flawed", "fixed"):
+                    block = source[variant]
+                    self.assertGreaterEqual(block["focus_line"], block["first_line"])
+                    self.assertLess(block["focus_line"], block["first_line"] + len(block["lines"]))
+                fixed = source["fixed"]
+                focused = fixed["lines"][fixed["focus_line"] - fixed["first_line"]]
+                self.assertIn(expected_check, focused)
 
     def test_each_scenario_persists_two_independent_orders(self):
         expected = {
@@ -42,6 +65,7 @@ class ShopTests(unittest.TestCase):
             "invalid_signature": ("PAID", "PENDING", "invalid_signature"),
             "wrong_signature_digest": ("PAID", "PENDING", "invalid_signature"),
             "amount_mismatch": ("PAID", "PENDING", "order_data_mismatch"),
+            "order_id_mismatch": ("PAID", "PENDING", "order_data_mismatch"),
             "valid": ("PAID", "PAID", "accepted"),
         }
         for scenario, (flawed_status, fixed_status, fixed_reason) in expected.items():
@@ -55,6 +79,14 @@ class ShopTests(unittest.TestCase):
                 self.assertEqual((flawed["before"], fixed["before"]), ("PENDING", "PENDING"))
                 self.assertEqual((flawed["after"], fixed["after"]), (flawed_status, fixed_status))
                 self.assertEqual(fixed["reason"], fixed_reason)
+                for variant in ("flawed", "fixed"):
+                    result = run["results"][variant]
+                    if scenario == "order_id_mismatch":
+                        self.assertNotEqual(result["sent_order_id"], result["order_id"])
+                    else:
+                        self.assertEqual(result["sent_order_id"], result["order_id"])
+                self.assertIn("safe_result", run["test_case"])
+                self.assertIn("signature", run["test_case"])
 
                 stored_run = self.client.get(f"/api/demo/runs/{run['run_id']}")
                 self.assertEqual(stored_run.status_code, 200)
