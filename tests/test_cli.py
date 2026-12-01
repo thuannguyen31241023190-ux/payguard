@@ -15,12 +15,12 @@ class ProjectScanTests(unittest.TestCase):
             target.write_text("raise RuntimeError('must not execute')\n", encoding="utf-8")
             calls = []
 
-            def review(name, code):
-                calls.append((name, code))
+            def review(name, code, *, language=None):
+                calls.append((name, code, language))
                 return {"findings": [{"location": {"start_line": 1, "end_line": 1, "file": name}}]}
 
             result = scan_file(root, "src/ipn.py", review=review)
-            self.assertEqual(calls, [("ipn.py", "raise RuntimeError('must not execute')\n")])
+            self.assertEqual(calls, [("ipn.py", "raise RuntimeError('must not execute')\n", None)])
             self.assertEqual(result["findings"][0]["location"]["file"], "src/ipn.py")
 
     def test_rejects_path_outside_project(self):
@@ -31,6 +31,23 @@ class ProjectScanTests(unittest.TestCase):
             outside.write_text("pass\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "file_outside_project"):
                 scan_file(root, "../outside.py", review=lambda *_: {})
+
+    def test_reads_non_python_source_and_rejects_binary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "handler.cs").write_text("order.Status = \"PAID\";\n", encoding="utf-8")
+            seen = []
+
+            def review(name, code, *, language=None):
+                seen.append((name, code, language))
+                return {"findings": []}
+
+            scan_file(root, "handler.cs", language="C#", review=review)
+            self.assertEqual(seen[0][0], "handler.cs")
+            self.assertEqual(seen[0][2], "C#")
+            (root / "binary.bin").write_bytes(b"a\x00b")
+            with self.assertRaisesRegex(ValueError, "expected_text_file"):
+                scan_file(root, "binary.bin", language="Other", review=review)
 
 
 if __name__ == "__main__":

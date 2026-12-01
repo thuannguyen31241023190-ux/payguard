@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.analyzer import AnalysisError, analyze_code, redact_secrets, validate_file_content
+from app.languages import detect_language
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +19,7 @@ class FakeClient:
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
     def create(self, **kwargs):
         self.messages = kwargs["messages"]
+        self.last_model = kwargs["model"]
         self.messages_by_call.append(kwargs["messages"])
         answer = self.answer[min(self.calls, len(self.answer) - 1)] if isinstance(self.answer, list) else self.answer
         self.calls += 1
@@ -44,6 +46,31 @@ class AnalyzerTests(unittest.TestCase):
             validate_file_content("case01", case_02)
         self.assertEqual(error.exception.code, "file_content_mismatch")
 
+    def test_non_python_language_reaches_prompt_and_keeps_citation(self):
+        code = 'order.status = "PAID";'
+        report = {"analysis_type": "static_code_review", "summary": "Cần xem xét", "findings": [{"id": "F1", "rule": "R6_RESULTCODE", "location": {"start_line": 1, "end_line": 1}, "claim": "Chưa thấy kiểm tra kết quả", "evidence_excerpt": code, "evidence_reason": "Dòng cập nhật trạng thái", "confidence": "medium", "confidence_reason": "Chỉ thấy một dòng", "suggested_fix": "Kiểm tra resultCode", "needs_more_context": True}], "limitations": ["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}
+        client = FakeClient(json.dumps(report, ensure_ascii=False))
+        result = analyze_code("handler.ts", code, client=client)
+        self.assertIn("Ngôn ngữ: TypeScript", client.messages[1]["content"])
+        self.assertEqual(client.last_model, "openai/gpt-oss-120b")
+        self.assertEqual(result["language"], "TypeScript")
+        self.assertEqual(result["findings"][0]["evidence_excerpt"], code)
+        self.assertEqual(detect_language("src/Handler.java"), "Java")
+        self.assertEqual(detect_language("webhook.go"), "Go")
+        self.assertEqual(detect_language("unusual.extension", "Elixir"), "Elixir")
+
+    def test_non_python_secret_is_masked_and_api_language_is_forwarded(self):
+        code = "const clientSecret = `FAKE_SECRET_JS_123456`;\norder.status = 'PAID';"
+        client = FakeClient(json.dumps({"analysis_type": "static_code_review", "summary": "Không thấy lỗi trong phạm vi mã", "findings": [], "limitations": ["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}, ensure_ascii=False))
+        analyze_code("handler.js", code, client=client)
+        self.assertNotIn("FAKE_SECRET_JS_123456", client.messages[1]["content"])
+        self.assertIn("Ngôn ngữ: JavaScript", client.messages[1]["content"])
+        self.assertNotIn("FAKE_SECRET_GO_123456", redact_secrets('apiKey := "FAKE_SECRET_GO_123456"'))
+        from app.main import app
+        with TestClient(app) as web, patch("app.main.analyze_code", return_value={"findings": []}) as review:
+            self.assertEqual(web.post("/api/analyze", json={"file_name": "handler.cs", "code": "pass", "language": "C#"}).status_code, 200)
+            self.assertEqual(review.call_args.kwargs["language"], "C#")
+
     def test_retries_bad_citation_then_accepts_valid_response(self):
         code = 'order["status"] = "PAID"'
         report = {"analysis_type": "static_code_review", "summary": "Cần xem xét", "findings": [{"id": "F1", "rule": "R6_RESULTCODE", "location": {"start_line": 1, "end_line": 1}, "claim": "Chưa thấy kiểm tra kết quả", "evidence_excerpt": code, "evidence_reason": "Dòng cập nhật trạng thái", "confidence": "medium", "confidence_reason": "Chỉ thấy một dòng", "suggested_fix": "Kiểm tra resultCode", "needs_more_context": True}], "limitations": ["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}
@@ -60,6 +87,23 @@ class AnalyzerTests(unittest.TestCase):
             analyze_code("ipn_handler.py", "pass", client=FakeClient("not json"))
         with self.assertRaises(AnalysisError):
             analyze_code("ipn_handler.py", "", client=FakeClient("{}"))
+
+    def test_retries_provider_schema_validation_error(self):
+        answer = json.dumps({"analysis_type": "static_code_review", "summary": "Không thấy lỗi trong phạm vi mã", "findings": [], "limitations": ["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}, ensure_ascii=False)
+        class SchemaClient(FakeClient):
+            def create(self, **kwargs):
+                if self.calls == 0:
+                    self.calls += 1
+                    error = RuntimeError("provider schema failure")
+                    error.status_code = 400
+                    error.body = {"error": {"code": "json_validate_failed"}}
+                    raise error
+                self.second_format = kwargs["response_format"]["type"]
+                return super().create(**kwargs)
+        client = SchemaClient(answer)
+        self.assertEqual(analyze_code("handler.js", "const ok = true;", client=client)["language"], "JavaScript")
+        self.assertEqual(client.calls, 2)
+        self.assertEqual(client.second_format, "json_object")
 
     def test_http_endpoint(self):
         from app.main import app

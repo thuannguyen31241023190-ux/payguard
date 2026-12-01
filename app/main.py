@@ -93,6 +93,7 @@ class DemoRequest(BaseModel):
 class AnalyzeRequest(BaseModel):
     file_name: str = "ipn_handler.py"
     code: str
+    language: str | None = None
 
 
 @app.post("/api/analyze")
@@ -100,7 +101,7 @@ def analyze(request: AnalyzeRequest, http_request: Request):
     if not allow_request(http_request.client.host if http_request.client else "unknown"):
         raise HTTPException(status_code=429, detail={"code": "local_rate_limited", "message": "Bạn đã gửi quá nhiều lượt phân tích. Hãy thử lại sau khoảng một phút."})
     try:
-        return analyze_code(request.file_name, request.code)
+        return analyze_code(request.file_name, request.code, language=request.language)
     except AnalysisError as exc:
         status = 400 if exc.code in {"invalid_input", "file_content_mismatch"} else 503 if exc.code in {"not_configured", "rate_limited", "service_error"} else 502
         raise HTTPException(status_code=status, detail={"code": exc.code, "message": str(exc)}) from exc

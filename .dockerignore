@@ -1,0 +1,10 @@
+.git
+.venv
+.env*
+!.env.example
+__pycache__
+*.pyc
+dist
+build
+data
+b5_b6/results

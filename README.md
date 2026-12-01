@@ -1,10 +1,10 @@
 # PayGuard
 
-PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản phẩm hướng đến việc giúp lập trình viên kiểm tra cách ứng dụng xử lý thông báo thanh toán (IPN) của MoMo. Nhóm dùng một cửa hàng mẫu và giao dịch mô phỏng để minh họa; PayGuard không phải sản phẩm của MoMo.
+PayGuard là công cụ rà tĩnh mã xử lý thông báo thanh toán (IPN) của MoMo trong dự án người dùng, không phụ thuộc ngôn ngữ của dự án. Bản thân dịch vụ PayGuard viết bằng Python; ứng dụng được rà có thể dùng Python, JavaScript, TypeScript, Java, Go, PHP, C#, Ruby, Rust, Kotlin, Swift và các ngôn ngữ khác. Nhóm dùng một cửa hàng mẫu để minh họa riêng; PayGuard không phải sản phẩm của MoMo.
 
-**Hiện trạng 02/12/2026:** sản phẩm chính là công cụ rà tĩnh mã xử lý IPN Python trong repository của người dùng qua CLI `payguard scan`. Web và API `POST /api/analyze` cũng dùng lõi đó. Cửa hàng Mây là môi trường minh họa riêng, không phải nơi người dùng phải đưa dự án của mình vào. [Hướng dẫn tích hợp](docs/integration.md) nêu cách cài, quét file của dự án và chạy trên GitHub Actions. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) và [đánh giá C5a](docs/c5a-evaluation.md) là bằng chứng lịch sử cho các giai đoạn trước.
+**Hiện trạng 02/12/2026:** sản phẩm chính là công cụ rà tĩnh mã xử lý IPN trong repository của người dùng qua CLI `payguard scan`, web hoặc API `POST /api/analyze`. Các luồng này đọc mã như văn bản và truyền nhãn ngôn ngữ cho mô hình AI. Người dùng không phải viết dự án bằng Python; có thể chạy PayGuard trong Docker và gọi API bằng HTTP từ bất kỳ stack nào. Cửa hàng Mây là môi trường minh họa riêng. [Hướng dẫn tích hợp](docs/integration.md) nêu cách cài và sử dụng. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) và [đánh giá C5a](docs/c5a-evaluation.md) là bằng chứng lịch sử cho các giai đoạn trước.
 
-**Luồng sản phẩm:** lập trình viên chọn file Python xử lý IPN trong repo của họ → CLI đọc file như văn bản → che các mẫu bí mật → gửi mã đã che cho Groq → kiểm tra cấu trúc và trích dẫn → in quy tắc, dòng mã và mức tin cậy. Có thể ghi JSON đầy đủ khi người dùng chủ động chọn. Workflow GitHub Actions hiện có của nhóm chỉ thử fixture nội bộ; mẫu workflow trong hướng dẫn cho phép người dùng quét file trong repo của họ trên nhánh tin cậy.
+**Luồng sản phẩm:** lập trình viên chọn file xử lý IPN trong repo của họ → PayGuard đọc file như văn bản → nhận diện ngôn ngữ hoặc dùng nhãn được chỉ định → che các mẫu bí mật → gửi mã đã che cho Groq → kiểm tra cấu trúc và trích dẫn → trả quy tắc, dòng mã và mức tin cậy. Có thể ghi JSON đầy đủ khi người dùng chủ động chọn. Kết quả này không chứng nhận mã an toàn và không thay thế test thanh toán.
 
 ## Bài toán
 
@@ -16,7 +16,7 @@ Các lỗi trong bản mô phỏng không phản ánh tình trạng của bất 
 
 1. **Cửa hàng mẫu (đã có):** server tạo đơn với giá cố định, lưu trạng thái vào SQLite và hiển thị trạng thái trước/sau IPN mô phỏng cho hai bản xử lý.
 2. **Hai tình huống lỗi (đã có trong demo nội bộ):** IPN sai chữ ký; IPN được ký hợp lệ bằng khóa giả lập nhưng số tiền không khớp đơn đã lưu. Bản cố ý mắc lỗi xác nhận đơn; bản sửa từ chối.
-3. **Rà soát mã bằng AI:** CLI nhận file Python của dự án người dùng; web nhận file hoặc đoạn mã dán. Cả hai dùng cùng lõi che mẫu bí mật, đánh số dòng, gọi Groq và kiểm tra trích dẫn. Nhận xét là gợi ý cần kiểm chứng, không phải kết quả kiểm thử động.
+3. **Rà soát mã bằng AI:** CLI nhận file mã nguồn của dự án người dùng; web/API nhận file hoặc đoạn mã dán. Cả ba dùng cùng lõi che mẫu bí mật, đánh số dòng, gọi Groq và kiểm tra trích dẫn. Hỗ trợ đọc file UTF-8 của nhiều ngôn ngữ, nhưng chất lượng nhận xét theo từng ngôn ngữ cần được đo riêng. Nhận xét là gợi ý cần kiểm chứng, không phải kết quả kiểm thử động.
 4. **Trình bày bằng chứng (đang hoàn thiện):** tách nhận xét AI khỏi kết quả chạy thử shop mẫu. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
 
 Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính. Workflow của nhóm đã chạy thành công trên fixture nội bộ; chưa có bằng chứng workflow quét một repository người dùng thật hoặc tạo nhận xét trên pull request.
@@ -38,7 +38,8 @@ Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính.
 | `app/ipn_demo.py` | Hai bản xử lý IPN mô phỏng để so sánh. |
 | `app/llm_smoke.py` | Thử gọi model `openai/gpt-oss-20b` qua Groq API. |
 | `app/analyzer.py` | Lõi C5a: kiểm tra đầu vào, che mẫu bí mật, gọi Groq và xác minh cấu trúc/trích dẫn của phản hồi. |
-| `app/cli.py` | CLI quét các file Python được chọn trong dự án người dùng. |
+| `app/cli.py`, `app/languages.py` | CLI quét file mã nguồn được chọn và nhận diện ngôn ngữ. |
+| `Dockerfile` | Chạy web/API PayGuard như một dịch vụ riêng, không cần Python trong dự án được rà. |
 | `.github/workflows/trusted-static-smoke.yml` | Workflow thủ công của nhóm, chỉ quét fixture nội bộ. |
 | `tests/` | Kiểm thử logic IPN và API shop mẫu. |
 | `docs/README.md` | Nguồn tham khảo và tài liệu cần bổ sung. |
@@ -54,7 +55,7 @@ Tạo `.env` từ `.env.example`, điền `GROQ_API_KEY` của nhóm ở máy ch
 & ".\.venv\Scripts\python.exe" -m uvicorn app.main:app --reload --env-file .env
 ```
 
-Mở `http://127.0.0.1:8000/`. Để báo cáo mang tên file, chọn file Python: trang lấy tên và nội dung từ cùng file, khóa hai ô rồi mới phân tích. Để dán thủ công, bấm **Dán đoạn mã không có file**: báo cáo dùng nhãn `snippet.py`, không gán một tên file chưa kiểm chứng. API là `POST /api/analyze` với JSON `{"file_name":"snippet.py","code":"..."}`. Với tên ca B6, server còn đối chiếu nội dung với fixture tương ứng và trả HTTP 400 nếu không khớp. API nhận tên và code do client gửi nên không thể tự chứng minh một file tùy ý trên máy người dùng có tên đó; ràng buộc cùng nguồn được thực hiện ở giao diện chọn file. Nếu chưa có khóa, API báo chưa cấu hình. Mã được gửi tới Groq sau bước che mẫu bí mật; không đưa mã hoặc khóa thật vào dữ liệu thử công khai. Khi AI trích sai, server thử thêm một lần và vẫn chặn nếu phản hồi không hợp lệ; trang giữ kết quả hợp lệ cho cùng nội dung trong phiên đang mở. Xem [đánh giá C5a](docs/c5a-evaluation.md).
+Mở `http://127.0.0.1:8000/`. Để báo cáo mang tên file, chọn file mã nguồn: trang lấy tên và nội dung từ cùng file, khóa ô mã rồi mới phân tích. Để dán thủ công, bấm **Dán đoạn mã không có file**, chọn ngôn ngữ: báo cáo dùng nhãn `snippet.txt`, không gán một tên file chưa kiểm chứng. API là `POST /api/analyze` với JSON `{"file_name":"handler.ts","language":"TypeScript","code":"..."}`; trường `language` có thể bỏ qua để tự nhận diện. Với tên ca B6 Python, server còn đối chiếu nội dung với fixture tương ứng và trả HTTP 400 nếu không khớp. API nhận tên và code do client gửi nên không thể tự chứng minh một file tùy ý trên máy người dùng có tên đó; ràng buộc cùng nguồn được thực hiện ở giao diện chọn file. Nếu chưa có khóa, API báo chưa cấu hình. Mã được gửi tới Groq sau bước che mẫu bí mật; không đưa mã hoặc khóa thật vào dữ liệu thử công khai. Khi AI trích sai, server thử thêm một lần và vẫn chặn nếu phản hồi không hợp lệ; trang giữ kết quả hợp lệ cho cùng nội dung trong phiên đang mở. Xem [đánh giá C5a](docs/c5a-evaluation.md).
 
 ## Thử kết nối Groq
 

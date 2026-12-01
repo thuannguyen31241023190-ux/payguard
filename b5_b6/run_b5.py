@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 MODEL = "openai/gpt-oss-20b"
 RULES = {"R1_FIELDS", "R2_SIGNATURE", "R3_ORDER", "R4_PARTNER", "R5_AMOUNT", "R6_RESULTCODE", "OTHER"}
 FORBIDDEN = re.compile(r"đã xác nhận|đã vá|đã kiểm chứng|an toàn tuyệt đối", re.I)
-SECRET = re.compile(r'''(?i)((?:secret|access)_?key|api_?key|token|password)(\s*[:=]\s*)(["'])[^"']{6,}\3''')
+SECRET = re.compile(r'''(?i)((?:secret|access|private)_?key|client_?secret|api_?key|access_?token|token|password)(\s*(?::=|[:=])\s*)(["'`])[^"'`]{6,}\3''')
 BEARER = re.compile(r"(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]{8,}")
 GROQ_KEY = re.compile(r"\bgsk_[A-Za-z0-9_-]{12,}\b")
 LIMIT = "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."

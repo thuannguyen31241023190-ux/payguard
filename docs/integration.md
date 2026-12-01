@@ -1,26 +1,38 @@
-# Tích hợp PayGuard vào dự án Python
+# Tích hợp PayGuard vào dự án của bạn
 
-PayGuard rà **mã xử lý IPN của chính dự án bạn**. Bạn không cần chạy Cửa hàng Mây. Công cụ đọc file như văn bản, không import hay thực thi file được quét và không gửi request tới URL có trong file. Đây là phân tích tĩnh; hãy kiểm tra lại từng nhận xét và viết test cho bản sửa.
+PayGuard rà **mã xử lý IPN của chính dự án bạn**, dù dự án viết bằng Python, TypeScript, Java, Go, PHP, C# hoặc ngôn ngữ khác. Bạn không cần chạy Cửa hàng Mây. Công cụ đọc file như văn bản, không import hay thực thi file được quét và không gửi request tới URL có trong file. Đây là phân tích tĩnh; hãy kiểm tra lại từng nhận xét và viết test cho bản sửa. PayGuard tự viết bằng Python nhưng ứng dụng của bạn không cần dùng Python.
 
 ## Chạy trên máy của lập trình viên
 
-1. Tạo môi trường Python 3.11+ riêng cho công cụ. Nếu có quyền đọc repository nhóm, clone PayGuard rồi chạy `python -m pip install <đường-dẫn-đến-payguard>`. Có thể cài wheel `payguard_ipn-0.1.0-py3-none-any.whl` do nhóm cung cấp bằng `python -m pip install <đường-dẫn-wheel>`. Repository hiện là private và nhóm chưa xuất bản lên PyPI.
+1. Nếu dùng CLI, tạo môi trường Python 3.11+ **riêng cho PayGuard**, không thêm Python vào dự án của bạn. Nếu có quyền đọc repository nhóm, clone PayGuard rồi chạy `python -m pip install <đường-dẫn-đến-payguard>`. Có thể cài wheel `payguard_ipn-0.2.0-py3-none-any.whl` do nhóm cung cấp bằng `python -m pip install <đường-dẫn-wheel>`. Repository hiện là private và nhóm chưa xuất bản lên PyPI.
 2. Đặt `GROQ_API_KEY` trong biến môi trường của máy chạy. Đừng đưa khóa vào mã hoặc Git. PayGuard gửi nội dung file sau bước che mẫu bí mật tới Groq; chỉ chọn mã được phép chia sẻ.
-3. Từ thư mục gốc của **dự án của bạn**, chạy `payguard scan --file src/payment/momo_ipn.py`. Có thể lặp `--file` để quét nhiều file. Chỉ truyền đường dẫn tương đối nằm trong dự án; công cụ từ chối file ngoài thư mục gốc, kể cả liên kết tượng trưng trỏ ra ngoài.
+3. Từ thư mục gốc của **dự án của bạn**, chạy `payguard scan --file src/payment/momo_ipn.ts` hoặc đường dẫn file thật của bạn. Có thể lặp `--file` để quét nhiều file. PayGuard nhận diện ngôn ngữ theo đuôi file; nếu đuôi lạ, thêm `--language "Tên ngôn ngữ"`. Chỉ truyền file mã nguồn UTF-8 và đường dẫn tương đối nằm trong dự án; công cụ từ chối file ngoài thư mục gốc, kể cả liên kết tượng trưng trỏ ra ngoài.
 4. Đọc quy tắc R1–R6, số dòng và mức tin cậy trên terminal. Muốn giữ báo cáo JSON đầy đủ, thêm `--output payguard-report.json` rồi giữ file này ở nơi riêng tư: báo cáo có thể chứa trích đoạn mã. Thêm `--fail-on-findings` nếu muốn CI trả mã 1 khi có phát hiện. Mã 2 là lỗi đọc file hoặc phân tích; không nên diễn giải là “không có lỗi”.
 
 Ví dụ Windows PowerShell:
 
 ```powershell
 $env:GROQ_API_KEY = "<khóa-của-bạn>"
-payguard scan --root . --file src/payment/momo_ipn.py --output payguard-report.json
+payguard scan --root . --file src/payment/momo_ipn.ts --output payguard-report.json
 ```
 
 Tên file được lấy từ chính đường dẫn mà CLI đọc. Kết quả gắn lại đường dẫn tương đối của dự án. File người dùng không được chạy; Groq chỉ nhận văn bản đã che theo các mẫu hiện hỗ trợ. Bước che không bảo đảm loại hết mọi bí mật.
 
+PayGuard dùng model 20B cho Python theo bộ ca đã có, và model 120B cho các ngôn ngữ khác. Đây là lựa chọn kỹ thuật hiện tại, không phải bằng chứng chất lượng đồng đều. Bản thử thực tế đã nhận báo cáo hợp lệ cho ví dụ JavaScript và Go; chưa có bộ đánh giá chuẩn cho toàn bộ ngôn ngữ/framework. Groq có thể trả lỗi hạn mức hoặc không tạo được báo cáo hợp lệ; khi đó CLI trả mã 2 và không công bố phát hiện.
+
+## Dùng API mà không cài Python vào dự án
+
+Trên máy có Docker, từ repository PayGuard chạy `docker build -t payguard .` rồi `docker run --rm -p 8000:8000 --env-file .env payguard`. Máy chạy PayGuard cần khóa Groq trong `.env`; `.dockerignore` không chép file này vào image. Dự án của bạn gọi HTTP `POST http://localhost:8000/api/analyze`, gửi JSON gồm `file_name`, `code` và tùy chọn `language`. Ví dụ:
+
+```json
+{"file_name":"momo_ipn.ts","language":"TypeScript","code":"order.status = 'PAID';"}
+```
+
+Mọi ngôn ngữ có thể gửi HTTP đều dùng được API này. `language` có thể bỏ trống để tự nhận diện theo đuôi file. File đuôi lạ nên có nhãn ngôn ngữ cụ thể. **Chưa triển khai xác thực người dùng cho API**: chỉ chạy trong mạng tin cậy hoặc sau một cổng xác thực do bạn quản lý; không mở trực tiếp ra Internet. Dockerfile đã được thêm nhưng chưa kiểm thử build image trên máy này vì chưa cài Docker.
+
 ## Chạy trên nhánh tin cậy bằng GitHub Actions
 
-Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ pin phiên bản CLI đã kiểm thử ở commit `32422c3349935adfd406c24840c53bcf3fb5f823`; thay `src/payment/momo_ipn.py` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
+Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ bên dưới pin phiên bản CLI ban đầu ở commit `32422c3349935adfd406c24840c53bcf3fb5f823`; để dùng hỗ trợ đa ngôn ngữ, hãy thay bằng commit mới được nhóm phát hành. Thay `src/payment/momo_ipn.ts` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
 
 ```yaml
 name: PayGuard project scan
@@ -51,7 +63,7 @@ jobs:
       - name: Review project IPN file
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: payguard scan --root . --file src/payment/momo_ipn.py --fail-on-findings
+        run: payguard scan --root . --file src/payment/momo_ipn.ts --fail-on-findings
 ```
 
 Mẫu này quét file trong repository đang chạy workflow, không phải fixture của PayGuard. Chỉ dùng trên nhánh có người quản lý tin cậy: workflow có secret và cài công cụ bằng `pip`. Không dùng `pull_request_target` để chạy mã từ pull request bên ngoài. Chưa có dịch vụ SaaS hay cơ chế tự động nhận xét trên pull request. Workflow `project-scan.yml` trong repo PayGuard dùng chính cách quét file đã chọn để nhóm tự kiểm chứng CLI.

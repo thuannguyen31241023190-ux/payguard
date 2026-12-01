@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       file_path:
-        description: Python IPN file in this repository, relative to repository root
+        description: IPN source file in this repository, relative to repository root
         required: true
         default: app/ipn_demo.py
 
