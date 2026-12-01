@@ -28,7 +28,7 @@ Trên máy có Docker, từ repository PayGuard chạy `docker build -t payguard
 {"file_name":"momo_ipn.ts","language":"TypeScript","code":"order.status = 'PAID';"}
 ```
 
-Mọi ngôn ngữ có thể gửi HTTP đều dùng được API này. `language` có thể bỏ trống để tự nhận diện theo đuôi file. File đuôi lạ nên có nhãn ngôn ngữ cụ thể. **Chưa triển khai xác thực người dùng cho API**: chỉ chạy trong mạng tin cậy hoặc sau một cổng xác thực do bạn quản lý; không mở trực tiếp ra Internet. Dockerfile đã được thêm nhưng chưa kiểm thử build image trên máy này vì chưa cài Docker.
+Mọi ngôn ngữ có thể gửi HTTP đều dùng được API này. `language` có thể bỏ trống để tự nhận diện theo đuôi file. File đuôi lạ nên có nhãn ngôn ngữ cụ thể. **API demo công khai hiện chưa có xác thực người dùng**; rate limit trong bộ nhớ không thay thế xác thực hay hạn mức theo tài khoản. Không dùng bản demo như dịch vụ production cho mã riêng tư. Nếu tự triển khai, đặt sau cổng xác thực và chỉ cho phép người được ủy quyền truy cập. Dockerfile đã được thêm nhưng chưa kiểm thử build image trên máy này vì chưa cài Docker.
 
 ## Chạy trên nhánh tin cậy bằng GitHub Actions
 
