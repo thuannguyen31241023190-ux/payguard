@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from app.db import create_order, create_run, get_order, get_run, init_db, mark_paid_if_pending
 from app.ipn_demo import process_ipn_fixed, process_ipn_flawed, sign_demo_ipn
+from app.analyzer import AnalysisError, analyze_code
 
 
 app = FastAPI(title="PayGuard")
@@ -86,6 +87,20 @@ class DemoRequest(BaseModel):
         "order_id_mismatch",
         "valid",
     ]
+
+
+class AnalyzeRequest(BaseModel):
+    file_name: str = "ipn_handler.py"
+    code: str
+
+
+@app.post("/api/analyze")
+def analyze(request: AnalyzeRequest):
+    try:
+        return analyze_code(request.file_name, request.code)
+    except AnalysisError as exc:
+        status = 400 if exc.code in {"invalid_input", "file_content_mismatch"} else 503 if exc.code in {"not_configured", "rate_limited", "service_error"} else 502
+        raise HTTPException(status_code=status, detail={"code": exc.code, "message": str(exc)}) from exc
 
 
 def _run_result(run_id: str) -> dict:

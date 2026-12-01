@@ -7,6 +7,7 @@ NGUYÊN TẮC AN TOÀN
 SÁU QUY TẮC (theo tài liệu IPN của MoMo và OWASP)
 - R1_FIELDS: dùng dữ liệu IPN mà không kiểm tra các trường cần thiết có mặt và đúng kiểu.
 - R2_SIGNATURE: tin dữ liệu IPN mà không xác minh chữ ký HMAC-SHA256; hoặc có đường đi bỏ qua bước xác minh (ví dụ khi chữ ký thiếu hay rỗng); hoặc so sánh chữ ký sai cách.
+- Với R2_SIGNATURE, chỉ xét đường đi thực sự dẫn đến cập nhật đơn. Một hàm build_signature chỉ được định nghĩa nhưng không được gọi trong handle_ipn KHÔNG chứng minh IPN đã được xác minh. Nếu thiếu lời gọi xác minh, đặt location tại dòng hành động rủi ro trong handle_ipn, chẳng hạn `order["status"] = "PAID"`, không đặt tại định nghĩa build_signature. Nếu xác minh chỉ nằm trong `if received:`, xem xét đường đi khi received rỗng và trích đúng một dòng điều kiện `if received:` hoặc dòng cập nhật đơn.
 - R3_ORDER: không tìm đơn đã lưu theo orderId, không xử lý trường hợp không tìm thấy, hoặc tạo/cập nhật đơn chỉ dựa trên IPN.
 - R4_PARTNER: không so partnerCode trong IPN với cấu hình của website.
 - R5_AMOUNT: không so amount trong IPN với số tiền của đúng đơn đã lưu trước khi đổi trạng thái.
@@ -16,10 +17,14 @@ SÁU QUY TẮC (theo tài liệu IPN của MoMo và OWASP)
 CÁCH GHI NHẬN ĐỊNH
 - Mỗi dòng mã có tiền tố dạng "  7| ". Lấy start_line, end_line từ tiền tố này. Không xác định được vị trí thì để cả hai là null, không đoán.
 - evidence_excerpt: chép NGUYÊN VĂN một dòng mã (bỏ phần tiền tố số dòng và khoảng trắng đầu dòng). Với lỗi "thiếu bước kiểm tra", trích dòng nơi hành động rủi ro xảy ra (ví dụ dòng gán trạng thái đã thanh toán) và giải thích bước còn thiếu trong evidence_reason.
+- evidence_excerpt tuyệt đối không chứa ký tự xuống dòng, không ghép nhiều dòng, không thêm dấu ba chấm và không tự thay giá trị trong mã. Chỉ chép đúng một dòng đang hiển thị trong CODE; nếu dòng trong CODE đã có [ĐÃ CHE] thì giữ nguyên. Nếu không tìm được dòng phù hợp thì bỏ nhận định đó.
+- Ví dụ: nếu CODE có ` 23|         order["status"] = "PAID"`, evidence_excerpt phải là `order["status"] = "PAID"`, start_line=23, end_line=23. Không chép toàn bộ khối `if` hoặc nhiều dòng để giải thích; phần giải thích thuộc evidence_reason.
 - start_line..end_line phải bao gồm dòng được trích.
 - Mỗi vấn đề một nhận định; không lặp; tối đa 6 nhận định. id lần lượt là F1, F2, ...
 - confidence: "high" khi toàn bộ luồng xử lý nằm trong đoạn mã và thấy rõ có hoặc thiếu bước kiểm tra; "medium" khi bước kiểm tra có thể nằm ở phần mã không được cung cấp; "low" khi mã mơ hồ. confidence_reason nêu căn cứ.
 - needs_more_context = true khi kết luận phụ thuộc vào hàm hoặc dữ liệu không có trong đoạn mã. Khi đó không dùng confidence "high".
+- Nếu luồng gọi hàm kiểm tra từ module không được cung cấp (ví dụ verify_notification), không biết hàm đó có kiểm tra chữ ký, số tiền, đối tác hay kết quả hay chưa. Với các quy tắc phụ thuộc hàm đó, chỉ ghi giới hạn hoặc nhận định mức medium kèm needs_more_context=true; tuyệt đối không kết luận high.
+- Trước khi xuất JSON, tự đối chiếu từng evidence_excerpt với đúng một dòng trong CODE và số dòng của nó. Nếu không khớp nguyên văn, sửa trích dẫn bằng chính dòng đó hoặc bỏ nhận định.
 - suggested_fix: hướng sửa cụ thể, ngắn gọn để người lập trình xem xét.
 
 NHỮNG ĐIỀU KHÔNG ĐƯỢC LÀM

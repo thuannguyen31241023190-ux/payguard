@@ -9,6 +9,8 @@ Thư mục này có [báo cáo demo IPN C2–C4](bao-cao-demo-ipn-c2-c4.md) và 
 | Luồng shop mẫu và IPN | Phần đã chạy được ghi trong [báo cáo C2–C4](bao-cao-demo-ipn-c2-c4.md); có thể bổ sung sơ đồ khi luồng thay đổi. |
 | Các tình huống thử nghiệm | C3 và C4 đã có kết quả JSON; các ca khác tiếp tục ghi theo đầu vào, kết quả mong đợi và thực tế. |
 | Rà soát mã | Dữ liệu gửi cho AI, cách che bí mật, cách dẫn vị trí mã và cách ghi nhận trường hợp thiếu ngữ cảnh. |
+| Lõi AI dùng chung | Bản C5a cục bộ ở `app/analyzer.py` đã dùng schema B4, prompt B5 và kiểm tra JSON/trích dẫn. Sáu ca B6 đã chạy Groq thật; [đánh giá C5a](c5a-evaluation.md) ghi 9/18 lượt đạt, chưa đủ ổn định. |
+| CLI và GitHub Actions | Lệnh quét file IPN Python, workflow pull request và Job Summary; chỉ thêm khi C5a trên web chạy ổn và đạt mốc 12:00 ngày 02/12. Chưa triển khai. |
 | Cài đặt và sử dụng | Phiên bản Python, thư viện, biến môi trường, lệnh chạy và địa chỉ demo. |
 | Nguồn gốc thành phần | Thư viện, dữ liệu, tài sản có sẵn và công cụ AI thực sự đã dùng. |
 
@@ -26,6 +28,6 @@ Theo [tài liệu dữ liệu của Groq](https://console.groq.com/docs/your-dat
 - [MoMo: chữ ký điện tử](https://developers.momo.vn/v3/vi/docs/payment/api/other/signature/) — thuật toán HMAC-SHA256.
 - [OWASP: tích hợp cổng thanh toán](https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Payment_Gateway_Integration_Cheat_Sheet.html) — khuyến nghị bảo mật chung, bao gồm xác thực callback và tránh xử lý lặp.
 
-Khi ghi nhận một lỗi, cần nêu mã hoặc dữ liệu đầu vào, bước tái hiện và kết quả quan sát được. Nhận xét của AI không thay cho kết quả chạy thử. Dữ liệu mô phỏng cũng không cho biết lỗi đó phổ biến đến đâu ở các hệ thống thực tế.
+Khi ghi nhận một lỗi, cần nêu mã hoặc dữ liệu đầu vào, bước tái hiện và kết quả quan sát được. Nhận xét của AI không thay cho kết quả chạy thử. Dữ liệu mô phỏng cũng không cho biết lỗi đó phổ biến đến đâu ở các hệ thống thực tế. Phương án CLI + GitHub Actions hiện là kế hoạch có điều kiện; chưa có kết quả workflow hay pull request mẫu để dẫn như bằng chứng.
 
 Phạm vi sản phẩm và trạng thái repo được mô tả tại [README chính](../README.md); tiêu chí kiểm thử nằm tại [tests/README.md](../tests/README.md).

@@ -21,7 +21,9 @@
     .steps { margin: 0; padding-left: 23px; }
     .steps li { margin: 5px 0; }
     label { display: block; font-weight: 700; margin: 18px 0 8px; }
-    select, button { font: inherit; padding: 11px 13px; border-radius: 8px; }
+    select, button, textarea, input { font: inherit; padding: 11px 13px; border-radius: 8px; }
+    textarea, input { width: 100%; border: 1px solid #a9b7c6; }
+    textarea { min-height: 220px; font-family: ui-monospace, monospace; }
     select { width: 100%; max-width: 500px; background: white; border: 1px solid #a9b7c6; }
     button { display: block; margin-top: 16px; background: #163e77; color: white; border: 0; cursor: pointer; }
     button:disabled { opacity: .6; cursor: wait; }
@@ -60,7 +62,25 @@
       <li>Mỗi hàm quyết định chấp nhận hay từ chối. Chỉ đơn có IPN được chấp nhận mới chuyển sang <strong>đã thanh toán</strong>.</li>
       <li>Trang đối chiếu kết quả với điều kiện an toàn, hiển thị dữ liệu đầu vào, mã nguồn đã chạy và liên kết tới trạng thái lưu trong SQLite.</li>
     </ol>
-    <p class="small muted">Đây là kiểm thử động với mã mô phỏng của nhóm. Chức năng AI rà soát mã của người dùng chưa được nối vào trang web.</p>
+    <p class="small muted">Đây là kiểm thử động với mã mô phỏng của nhóm. Khu vực AI bên dưới chỉ phân tích tĩnh mã được dán vào.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="analysis-title">
+    <h2 id="analysis-title">Nhận định AI trên mã Python</h2>
+    <p>Chỉ dán mã xử lý IPN mà bạn có quyền chia sẻ. Máy chủ che các mẫu khóa nhận diện được rồi gửi nội dung tới Groq. Mã dán vào không được thực thi.</p>
+    <label for="source-file">Chọn file Python để phân tích</label><input id="source-file" type="file" accept=".py,text/x-python">
+    <button id="paste-mode" type="button">Dán đoạn mã không có file</button>
+    <label for="file-name">Nguồn mã</label><input id="file-name" value="snippet.py" readonly>
+    <p class="small muted">Khi chọn file, trang lấy tên và nội dung từ cùng file và khóa hai ô để tránh sửa lệch. Khi dán thủ công, báo cáo ghi “đoạn mã dán”, không nhận một tên file tự khai.</p>
+    <label for="code-input">Mã Python (tối đa 20.000 ký tự)</label><textarea id="code-input" maxlength="20000" spellcheck="false"></textarea>
+    <button id="analyze" type="button">Phân tích code</button>
+    <p id="analysis-message" class="status" role="status"></p>
+    <div id="analysis-report" hidden>
+      <p><strong>Phân tích tĩnh:</strong> <span id="analysis-summary"></span></p>
+      <div id="analysis-findings"></div>
+      <h3>Giới hạn</h3><ul id="analysis-limitations"></ul>
+      <p class="small muted">Nhận định AI cần người phát triển kiểm tra. Kết quả này không chứng minh code đã chạy, lỗi đã được xác nhận hoặc bản sửa đã được kiểm chứng.</p>
+    </div>
   </section>
 
   <section class="panel" aria-labelledby="run-title">
@@ -121,6 +141,61 @@
   </div>
 </main>
 <script>
+  const codeInput = document.getElementById('code-input');
+  const fileNameInput = document.getElementById('file-name');
+  document.getElementById('source-file').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    fileNameInput.value = file.name;
+    codeInput.value = await file.text();
+    codeInput.readOnly = true;
+    document.getElementById('analysis-message').textContent = `Đã nạp ${file.name}; kiểm tra nội dung trước khi phân tích.`;
+  });
+  document.getElementById('paste-mode').addEventListener('click', () => {
+    document.getElementById('source-file').value = '';
+    fileNameInput.value = 'snippet.py';
+    codeInput.value = '';
+    codeInput.readOnly = false;
+    document.getElementById('analysis-message').textContent = 'Chế độ dán: báo cáo sẽ không gắn tên file thật.';
+    codeInput.focus();
+  });
+  const analyzeButton = document.getElementById('analyze');
+  const analysisCache = new Map();
+  analyzeButton.addEventListener('click', async () => {
+    const status = document.getElementById('analysis-message');
+    const report = document.getElementById('analysis-report');
+    report.hidden = true;
+    analyzeButton.disabled = true;
+    status.textContent = 'Đang che dữ liệu và phân tích mã…';
+    try {
+      const payload = {file_name: fileNameInput.value, code: codeInput.value};
+      const cacheKey = JSON.stringify(payload);
+      let data = analysisCache.get(cacheKey);
+      const cached = Boolean(data);
+      if (!data) {
+        const response = await fetch('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+        data = await response.json();
+        if (!response.ok) throw new Error(data.detail?.message || `Máy chủ trả lỗi ${response.status}`);
+        analysisCache.set(cacheKey, data);
+      }
+      document.getElementById('analysis-summary').textContent = data.summary;
+      const findings = document.getElementById('analysis-findings'); findings.replaceChildren();
+      for (const item of data.findings) {
+        const card = document.createElement('div'); card.className = 'card';
+        const heading = document.createElement('h3'); heading.textContent = `${item.rule} · ${item.location.file}:${item.location.start_line ?? '?'} · ${item.confidence}`;
+        const claim = document.createElement('p'); claim.textContent = item.claim;
+        const evidence = document.createElement('pre'); evidence.textContent = item.evidence_excerpt;
+        const reason = document.createElement('p'); reason.textContent = item.evidence_reason;
+        const suggestion = document.createElement('p'); suggestion.textContent = `Gợi ý: ${item.suggested_fix}`;
+        card.append(heading, claim, evidence, reason, suggestion); findings.append(card);
+      }
+      const limits = document.getElementById('analysis-limitations'); limits.replaceChildren();
+      for (const item of data.limitations) { const li = document.createElement('li'); li.textContent = item; limits.append(li); }
+      report.hidden = false;
+      status.textContent = cached ? 'Đã hiển thị lại kết quả của cùng nội dung trong phiên trang này.' : 'Đã nhận phân tích tĩnh. Hãy đối chiếu từng trích dẫn với code.';
+    } catch (error) { status.textContent = `Không hoàn thành phân tích: ${error.message}`; }
+    finally { analyzeButton.disabled = false; }
+  });
   const preview = {
     missing_signature: 'Bỏ hẳn trường signature. Đơn phải tiếp tục chờ thanh toán.',
     invalid_signature: 'Gửi signature = "invalid". Đơn phải tiếp tục chờ thanh toán.',

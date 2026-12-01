@@ -15,6 +15,9 @@ class ShopTests(unittest.TestCase):
         cls.previous_db_path = os.environ.get("PAYGUARD_DB_PATH")
         os.environ["PAYGUARD_DB_PATH"] = str(Path(cls.directory.name) / "orders.sqlite3")
         from app.main import app
+        from app.db import init_db
+
+        init_db()
 
         cls.client = TestClient(app)
 
@@ -35,7 +38,9 @@ class ShopTests(unittest.TestCase):
         self.assertIn("Dữ liệu được đưa vào phép thử", response.text)
         self.assertIn("Kết quả thực tế sau khi chạy mã", response.text)
         self.assertIn("Mã nguồn tạo ra kết quả", response.text)
-        self.assertIn("chưa được nối vào trang web", response.text)
+        self.assertIn("Nhận định AI trên mã Python", response.text)
+        self.assertIn('id="file-name" value="snippet.py" readonly', response.text)
+        self.assertIn('id="source-file" type="file"', response.text)
         self.assertIn('value="missing_signature"', response.text)
         self.assertIn('value="wrong_signature_digest"', response.text)
         self.assertIn('value="order_id_mismatch"', response.text)

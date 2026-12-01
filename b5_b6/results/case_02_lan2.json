@@ -1,0 +1,54 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Trong đoạn mã xử lý IPN của MoMo, có ba điểm thiếu bước kiểm tra quan trọng: không xác thực partnerCode, không so sánh số tiền với đơn đã lưu, và không kiểm tra đầy đủ các trường cần thiết trong payload trước khi xây dựng chữ ký.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R4_PARTNER",
+      "claim": "Không so partnerCode trong IPN với cấu hình của website.",
+      "location": {
+        "start_line": 20,
+        "end_line": 22
+      },
+      "evidence_excerpt": "order = orders.get(payload[\"orderId\"])",
+      "evidence_reason": "Chỉ lấy orderId mà không kiểm tra xem partnerCode trong payload có khớp với partnerCode cấu hình hay không, dẫn tới khả năng xử lý IPN từ đối tác giả mạo.",
+      "confidence": "high",
+      "confidence_reason": "Mã chỉ truy cập orderId mà không có bất kỳ kiểm tra partnerCode nào.",
+      "suggested_fix": "Thêm kiểm tra: if payload.get(\"partnerCode\") != config.get(\"partnerCode\"): return 403, \"partner mismatch\".",
+      "needs_more_context": false
+    },
+    {
+      "id": "F2",
+      "rule": "R5_AMOUNT",
+      "claim": "Không so amount trong IPN với số tiền của đúng đơn đã lưu trước khi đổi trạng thái.",
+      "location": {
+        "start_line": 25,
+        "end_line": 25
+      },
+      "evidence_excerpt": "order[\"paid_amount\"] = int(payload[\"amount\"])",
+      "evidence_reason": "Đặt số tiền thanh toán mà không so sánh với số tiền đã lưu trong đơn, có thể ghi sai trạng thái nếu payload bị giả mạo.",
+      "confidence": "high",
+      "confidence_reason": "Mã trực tiếp gán paid_amount mà không kiểm tra tính hợp lệ.",
+      "suggested_fix": "Kiểm tra: if int(payload[\"amount\"]) != order.get(\"amount\"): return 400, \"amount mismatch\".",
+      "needs_more_context": false
+    },
+    {
+      "id": "F3",
+      "rule": "R1_FIELDS",
+      "claim": "Không kiểm tra đầy đủ các trường cần thiết trong payload trước khi xây dựng chữ ký.",
+      "location": {
+        "start_line": 9,
+        "end_line": 9
+      },
+      "evidence_excerpt": "raw = \"accessKey=[ĐÃ CHE]\"&\" + \"&\".join(f\"{k}={payload[k]}\" for k in SIGN_KEYS)",
+      "evidence_reason": "Xây dựng chuỗi ký tự sử dụng payload[k] mà không kiểm tra sự tồn tại và kiểu dữ liệu của từng trường, dẫn tới KeyError hoặc ký tự không hợp lệ.",
+      "confidence": "high",
+      "confidence_reason": "Mã trực tiếp truy cập payload[k] mà không có kiểm tra.",
+      "suggested_fix": "Kiểm tra sự tồn tại và kiểu dữ liệu của từng trường trong SIGN_KEYS trước khi tạo chuỗi ký tự, hoặc sử dụng payload.get(k, \"\") và chuyển đổi kiểu dữ liệu phù hợp.",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ]
+}

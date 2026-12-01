@@ -23,9 +23,10 @@ Việc kiểm tra chữ ký, đối chiếu `partnerCode`, `orderId`, `amount` v
 
 ## Kiểm chứng phần AI
 
-- Viết các đoạn mã mẫu: một đoạn có lỗi, một đoạn xử lý đúng và một đoạn thiếu ngữ cảnh. Ghi trước kết quả mong đợi và dòng mã liên quan.
+- Chuẩn bị sáu ca mã Python B6 trong repo mẫu: có ca thiếu kiểm tra chữ ký, thiếu đối chiếu đơn, ca an toàn và ca thiếu ngữ cảnh. Dùng tên file và biến trung tính, không đặt lời giải trong chú thích; lưu đáp án thủ công riêng để AI không nhìn thấy.
+- Chạy cùng sáu ca qua web; nếu CLI/CI đạt mốc thì chạy lại bằng một lệnh qua cùng lõi phân tích. Ghi nhận số ca đúng/sai theo đáp án độc lập, không suy từ bài kiểm thử Cửa hàng Mây sang chất lượng AI.
 - Kiểm tra nhận xét của AI có dẫn đúng mã đầu vào và nói rõ khi thiếu ngữ cảnh. Không coi nhận xét tĩnh là lỗi đã xác nhận.
 - Kiểm tra bí mật mẫu được che trước khi gửi sang dịch vụ AI; không dùng khóa thật trong dữ liệu kiểm thử.
 - Nếu có gợi ý sửa, chỉ ghi “đã kiểm chứng” sau khi áp dụng vào mã mẫu và chạy lại bài kiểm thử.
 
-Mã người dùng dán vào không được thực thi. Bài kiểm thử không gửi yêu cầu đến hệ thống hay URL của bên thứ ba. Khi viết xong mã kiểm thử, bổ sung lệnh chạy và dữ liệu mẫu vào file này.
+Mã người dùng dán vào và file từ repo được quét không được thực thi. Bài kiểm thử không gửi yêu cầu đến hệ thống hay URL do người dùng nhập. Lõi AI cục bộ có kiểm tra trong `test_analyzer.py`; sáu ca B6 và đáp án nằm ở `b5_b6/`, đã chạy Groq thật với kết quả trong `b5_b6/results/ket_qua.md`. CLI chưa có.
