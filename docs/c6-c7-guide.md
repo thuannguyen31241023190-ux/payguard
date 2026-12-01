@@ -3,9 +3,9 @@
 ## C6: Giám khảo xem bằng chứng theo luồng nào?
 
 1. Mở trang PayGuard. Mục **Hai nguồn bằng chứng riêng** dẫn tới hai thao tác độc lập.
-2. Chọn file Python hoặc dán mã rồi bấm **Phân tích code**. Đây là *phân tích tĩnh*: AI đọc văn bản mã, không chạy file. Trích dẫn được máy chủ kiểm tra với dòng mã gốc trước khi hiển thị. Kết quả AI là nhận định, không xác nhận lỗi đã xảy ra khi chạy.
+2. Chọn file mã nguồn hoặc dán mã, chọn ngôn ngữ rồi bấm **Phân tích code**. Đây là *phân tích tĩnh*: AI đọc văn bản mã, không chạy file. Trích dẫn được máy chủ kiểm tra với dòng mã gốc trước khi hiển thị. Kết quả AI là nhận định, không xác nhận lỗi đã xảy ra khi chạy.
 3. Chọn một tình huống ở **Cửa hàng Mây**, bấm **Tạo hai đơn và kiểm thử**. Đây là *kiểm thử động*: máy chủ tạo IPN mô phỏng, chạy hai hàm xử lý, lưu trạng thái đơn trong SQLite và hiển thị liên kết tới lần chạy cùng hai đơn. Các liên kết là bằng chứng đã chạy của chính tình huống đó.
-4. Đối chiếu hai phần riêng. Không lấy nhận định AI làm kết quả chạy thử. Chưa có liên kết CI vì workflow và lần chạy CI mẫu chưa được xác nhận.
+4. Đối chiếu hai phần riêng. Không lấy nhận định AI làm kết quả chạy thử. Trang liên kết tới [CI quét fixture nội bộ đã thành công](https://github.com/thuannguyen31241023190-ux/payguard/actions/runs/46766441439); lần CI đó không kiểm thử dự án của người dùng. Workflow quét file dự án đã có nhưng [lần chạy gần đây](https://github.com/thuannguyen31241023190-ux/payguard/actions/runs/46770197365) dừng vì lỗi dịch vụ AI và job báo thất bại đúng.
 
 **IPN** là thông báo từ cổng thanh toán gửi về máy chủ. **SQLite** là cơ sở dữ liệu cục bộ lưu lần chạy và trạng thái đơn. **CI** là quy trình tự động chạy khi mã thay đổi; **Job Summary** là bản tóm tắt của một lần chạy CI.
 

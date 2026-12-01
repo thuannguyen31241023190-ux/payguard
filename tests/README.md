@@ -24,9 +24,9 @@ Việc kiểm tra chữ ký, đối chiếu `partnerCode`, `orderId`, `amount` v
 ## Kiểm chứng phần AI
 
 - Chuẩn bị sáu ca mã Python B6 trong repo mẫu: có ca thiếu kiểm tra chữ ký, thiếu đối chiếu đơn, ca an toàn và ca thiếu ngữ cảnh. Dùng tên file và biến trung tính, không đặt lời giải trong chú thích; lưu đáp án thủ công riêng để AI không nhìn thấy.
-- Chạy cùng sáu ca qua web; nếu CLI/CI đạt mốc thì chạy lại bằng một lệnh qua cùng lõi phân tích. Ghi nhận số ca đúng/sai theo đáp án độc lập, không suy từ bài kiểm thử Cửa hàng Mây sang chất lượng AI.
+- Chạy cùng sáu ca qua web và CLI; ghi nhận số ca đúng/sai theo đáp án độc lập, không suy từ bài kiểm thử Cửa hàng Mây sang chất lượng AI. CLI đã có, nhưng chưa có bảng kết quả mới của toàn bộ B6 qua CLI được lưu trong repo.
 - Kiểm tra nhận xét của AI có dẫn đúng mã đầu vào và nói rõ khi thiếu ngữ cảnh. Không coi nhận xét tĩnh là lỗi đã xác nhận.
 - Kiểm tra bí mật mẫu được che trước khi gửi sang dịch vụ AI; không dùng khóa thật trong dữ liệu kiểm thử.
 - Nếu có gợi ý sửa, chỉ ghi “đã kiểm chứng” sau khi áp dụng vào mã mẫu và chạy lại bài kiểm thử.
 
-Mã người dùng dán vào và file từ repo được quét không được thực thi. Bài kiểm thử không gửi yêu cầu đến hệ thống hay URL do người dùng nhập. Lõi AI cục bộ có kiểm tra trong `test_analyzer.py`; sáu ca B6 và đáp án nằm ở `b5_b6/`, đã chạy Groq thật với kết quả trong `b5_b6/results/ket_qua.md`. CLI chưa có.
+Mã người dùng dán vào và file từ repo được quét không được thực thi. Bài kiểm thử không gửi yêu cầu đến hệ thống hay URL do người dùng nhập. Lõi AI cục bộ có kiểm tra trong `test_analyzer.py`; CLI được kiểm tra trong `test_cli.py`. Sáu ca B6 và đáp án nằm ở `b5_b6/`; `b5_b6/results/ket_qua.md` là kết quả Groq lịch sử, không phải kết quả mới nhất của model hoặc bản đa ngôn ngữ. Cách tích hợp CLI/API nằm trong [hướng dẫn](../docs/integration.md).

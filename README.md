@@ -41,6 +41,7 @@ Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính.
 | `app/cli.py`, `app/languages.py` | CLI quét file mã nguồn được chọn và nhận diện ngôn ngữ. |
 | `Dockerfile` | Chạy web/API PayGuard như một dịch vụ riêng, không cần Python trong dự án được rà. |
 | `.github/workflows/trusted-static-smoke.yml` | Workflow thủ công của nhóm, chỉ quét fixture nội bộ. |
+| `.github/workflows/project-scan.yml` | Workflow thủ công quét file được chọn trong repo nhóm; lỗi CLI làm job thất bại. Chưa có pull request demo đạt tiêu chí C8. |
 | `tests/` | Kiểm thử logic IPN và API shop mẫu. |
 | `docs/README.md` | Nguồn tham khảo và tài liệu cần bổ sung. |
 | `.env.example` | Tên biến `GROQ_API_KEY` với giá trị mẫu. |

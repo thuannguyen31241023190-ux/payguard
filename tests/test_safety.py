@@ -72,12 +72,14 @@ class SafetyTests(unittest.TestCase):
     def test_ci_reads_team_fixture_as_text_and_writes_no_code_to_summary(self):
         with tempfile.TemporaryDirectory() as folder:
             summary = Path(folder) / "summary.md"
-            with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}), patch(
+            with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary), "GITHUB_SHA": "fake-commit"}), patch(
                 "app.ci_scan.analyze_code", return_value={"findings": []}
             ) as review:
                 self.assertEqual(ci_scan.main(), 0)
             self.assertEqual(review.call_args.args[0], "case_03.py")
             self.assertIn("def handle_ipn", review.call_args.args[1])
+            self.assertEqual(review.call_args.kwargs["source"], "ci")
+            self.assertEqual(review.call_args.kwargs["commit"], "fake-commit")
             self.assertNotIn("def handle_ipn", summary.read_text(encoding="utf-8"))
 
 

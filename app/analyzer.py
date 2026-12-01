@@ -66,7 +66,7 @@ def _request_review(client: Any, key: str | None, system: str, user: str, schema
             raise AnalysisError("rate_limited", "Dịch vụ AI đang hết hạn mức." + detail) from exc
         raise AnalysisError("service_error", "Không gọi được dịch vụ AI lúc này.") from exc
 
-def analyze_code(file_name: str, code: str, *, language: str | None = None, client: Any = None) -> dict:
+def analyze_code(file_name: str, code: str, *, language: str | None = None, source: str = "web", commit: str | None = None, client: Any = None) -> dict:
     if not isinstance(file_name, str) or not file_name.strip() or len(file_name) > 120 or any(c in file_name for c in "\r\n\t"):
         raise AnalysisError("invalid_input", "Tên file không hợp lệ.")
     if not isinstance(code, str) or not code.strip() or len(code) > MAX_CODE_CHARS:
@@ -115,6 +115,8 @@ def analyze_code(file_name: str, code: str, *, language: str | None = None, clie
         raise last_error
     for finding in value["findings"]:
         finding["location"]["file"] = file_name
-    value["source"] = "web"
+    value["source"] = source
+    if commit:
+        value["commit"] = commit
     value["language"] = detected_language
     return value

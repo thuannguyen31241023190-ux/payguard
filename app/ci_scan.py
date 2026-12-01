@@ -14,7 +14,7 @@ def main() -> int:
     # Read the team's fixture as text. Never import or execute the inspected file.
     code = FIXTURE.read_text(encoding="utf-8")
     try:
-        result = analyze_code(FIXTURE.name, code)
+        result = analyze_code(FIXTURE.name, code, source="ci", commit=os.getenv("GITHUB_SHA"))
     except AnalysisError as exc:
         message = f"CI static review: {exc.code}. No finding was published.\n"
         status = 1

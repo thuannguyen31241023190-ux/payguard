@@ -1,14 +1,22 @@
-# Đánh giá C5a cục bộ — 01/12/2026
+# Đánh giá C5a — trạng thái hiện tại và các lần thử lịch sử
+
+## Trạng thái 02/12/2026
+
+Nhóm xác nhận các ca B6 còn lại đã đạt và đánh dấu C5a hoàn thành trong Checklist PayGuard. Web hiện có ô chọn file/dán mã nhiều ngôn ngữ, lõi dùng B4/B5, che mẫu bí mật và từ chối phản hồi sai JSON/trích dẫn. Bộ kiểm thử tự động hiện tại đạt **28/28**, nhưng chủ yếu kiểm tra hành vi phần mềm bằng client giả; nó không chứng minh tỷ lệ AI phát hiện đúng. Bảng chạy B6 mới sau xác nhận của nhóm chưa được lưu vào repo, nên Codex chưa thể xác minh độc lập tỷ lệ của toàn bộ sáu ca. Các kết luận “chưa nghiệm thu” bên dưới là ảnh chụp ở **mốc thử cũ**, không phải trạng thái checklist hiện tại.
+
+Web công khai `https://payguard-ctok.onrender.com/` và `/docs` trả HTTP 200 ngày 02/12; OpenAPI có trường `language` của API phân tích. Việc trang mở được không chứng minh sáu ca B6 đã chạy thành công trên bản deploy. Các phép thử thật với đoạn mã ngắn JavaScript, TypeScript, Go, Java, C# và PHP chỉ xác nhận luồng đa ngôn ngữ tạo được báo cáo hợp lệ, chưa là bộ chấm độ đúng. Xem [hướng dẫn tích hợp](integration.md).
+
+## Nhật ký thử cũ 01–02/12/2026
 
 ## Cập nhật 02/12/2026
 
-Đã bổ sung hướng dẫn cho hàm kiểm tra nằm ngoài đoạn mã và yêu cầu tự so trích dẫn với đúng một dòng nguồn. Sau thay đổi, `case_04` đạt 1 lượt qua lõi C5a. Năm lượt tiếp theo (`case_01` ba lượt, `case_04` hai lượt) gặp Groq 429 nên không có kết quả để đánh giá; không tính là đạt. Bộ kiểm tra cục bộ 16/16 đạt. C5a vẫn chưa đủ bằng chứng hoàn thành.
+Đã bổ sung hướng dẫn cho hàm kiểm tra nằm ngoài đoạn mã và yêu cầu tự so trích dẫn với đúng một dòng nguồn. Sau thay đổi, `case_04` đạt 1 lượt qua lõi C5a. Năm lượt tiếp theo (`case_01` ba lượt, `case_04` hai lượt) gặp Groq 429 nên không có kết quả để đánh giá; không tính là đạt. Bộ kiểm tra cục bộ khi đó 16/16 đạt. Tại mốc này C5a chưa đủ bằng chứng hoàn thành.
 
 Tiếp tục siết prompt R2: phân biệt hàm tạo chữ ký chỉ được định nghĩa với lời gọi xác minh trên đường đi cập nhật đơn; bắt buộc dẫn một dòng hành động rủi ro hoặc điều kiện bỏ qua xác minh. Sáu lượt thử lại `case_01`, `case_04`, `case_06` đều gặp 429, chưa đánh giá được hiệu quả prompt mới. Bộ test cục bộ vẫn 16/16 đạt.
 
 Đã kiểm tra phản hồi 429 trực tiếp: hạn mức Groq theo ngày là 200.000 token, đã dùng 199.312; yêu cầu ca 01 cần 2.736 token và dịch vụ đề nghị đợi khoảng 15 phút. Đây là giới hạn tài khoản, không phải lỗi trích dẫn. Ứng dụng nay hiển thị thời gian thử lại khi Groq cung cấp. Chưa chạy lại B6 sau khi hạn mức mở lại.
 
-Nhóm chạy lại bộ B5/B6 ba lượt mỗi ca: **8/18 lượt đạt** (bảng `b5_b6/results/ket_qua.md`). Trích dẫn nhiều dòng hoặc không đúng nguyên văn làm nhiều nhận định không được tính; `case_06` lần 2 gặp giới hạn Groq 429. Đã siết hướng dẫn `evidence_excerpt` trong prompt B5 và thử một lượt mỗi ca qua lõi C5a: `case_02`, `case_03`, `case_05`, `case_06` đạt; `case_01` bị chặn vì trích dẫn sai; `case_04` kết luận quá chắc khi thiếu ngữ cảnh. Vì vậy **C5a vẫn đang kiểm thử, chưa nghiệm thu**. Cần sửa hai ca còn lỗi, chạy lại toàn bộ B6 nhiều lượt và thử trên web đã triển khai trước khi chuyển trạng thái hoàn thành.
+Nhóm chạy lại bộ B5/B6 ba lượt mỗi ca: **8/18 lượt đạt** (bảng `b5_b6/results/ket_qua.md`). Trích dẫn nhiều dòng hoặc không đúng nguyên văn làm nhiều nhận định không được tính; `case_06` lần 2 gặp giới hạn Groq 429. Đã siết hướng dẫn `evidence_excerpt` trong prompt B5 và thử một lượt mỗi ca qua lõi C5a: `case_02`, `case_03`, `case_05`, `case_06` đạt; `case_01` bị chặn vì trích dẫn sai; `case_04` kết luận quá chắc khi thiếu ngữ cảnh. Vì vậy **tại mốc thử này C5a chưa nghiệm thu**. Nhóm về sau xác nhận hoàn thành, nhưng bảng mới chưa được lưu vào repo để đối chiếu độc lập.
 
 ## Cách thử
 
@@ -27,7 +35,7 @@ Sau chỉnh prompt, bộ kiểm thử cục bộ đạt 15/15. Các test dùng c
 
 Nhóm đã thêm `b5_b6/` với schema JSON, prompt, sáu file ca thử và đáp án riêng. Lõi C5a hiện dùng đúng prompt/schema đó. `verify_ground_truth.py` đã chạy tám IPN mô phỏng cho các ca 01, 02, 03, 05, 06 và cho kết quả khớp đáp án. Ca 04 được dành để kiểm tra thiếu ngữ cảnh.
 
-Lần chạy đầu với Groq thật đạt **9/18 lượt** theo bộ chấm của nhóm. Bảng dưới đây là kết quả lịch sử của lần chạy đó; [bảng chi tiết hiện tại](../b5_b6/results/ket_qua.md) là lần chạy sau đạt 8/18 và phản hồi từng lượt ở `b5_b6/results/`.
+Lần chạy đầu với Groq thật đạt **9/18 lượt** theo bộ chấm của nhóm. Bảng dưới đây là kết quả lịch sử của lần chạy đó; [bảng chi tiết được lưu trong repo](../b5_b6/results/ket_qua.md) là lần chạy sau đạt 8/18 và phản hồi từng lượt ở `b5_b6/results/`.
 
 | Ca | Lượt đạt | Nhận định |
 | --- | ---: | --- |
@@ -38,4 +46,4 @@ Lần chạy đầu với Groq thật đạt **9/18 lượt** theo bộ chấm c
 | 05 — không xét resultCode | 2/3 | Một lượt bỏ sót quy tắc; có lượt đạt nhưng kèm finding khác bị cảnh báo. |
 | 06 — bỏ qua xác minh khi thiếu chữ ký | 0/3 | Bỏ sót R2_SIGNATURE hoặc trích sai. |
 
-Đây là kết quả chưa đủ ổn định để đánh dấu C5a hoàn thành. Chưa thử end-to-end trên web công khai, lỗi 429 và thời gian chờ. Bảng chấm của nhóm coi một số ca đạt dù có finding khác bị cảnh báo; điều kiện hiển thị của web nghiêm hơn và từ chối phản hồi có bất kỳ finding không hợp lệ nào.
+Tại thời điểm ghi bảng này, kết quả chưa đủ ổn định để đánh dấu C5a hoàn thành. Bảng chấm của nhóm coi một số ca đạt dù có finding khác bị cảnh báo; điều kiện hiển thị của web nghiêm hơn và từ chối phản hồi có bất kỳ finding không hợp lệ nào. Xem phần trạng thái hiện tại ở đầu tài liệu.
