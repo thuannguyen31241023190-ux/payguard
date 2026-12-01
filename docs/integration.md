@@ -20,7 +20,7 @@ Tên file được lấy từ chính đường dẫn mà CLI đọc. Kết quả
 
 ## Chạy trên nhánh tin cậy bằng GitHub Actions
 
-Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Thay `<COMMIT_SHA>` bằng commit PayGuard đã pin và `src/payment/momo_ipn.py` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
+Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ pin phiên bản CLI đã kiểm thử ở commit `32422c3349935adfd406c24840c53bcf3fb5f823`; thay `src/payment/momo_ipn.py` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
 
 ```yaml
 name: PayGuard project scan
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: thuannguyen31241023190-ux/payguard
-          ref: <COMMIT_SHA>
+          ref: 32422c3349935adfd406c24840c53bcf3fb5f823
           path: .payguard-tool
           token: ${{ secrets.PAYGUARD_READ_TOKEN }}
           persist-credentials: false
