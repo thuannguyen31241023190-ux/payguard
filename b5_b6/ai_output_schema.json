@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["analysis_type", "summary", "findings", "limitations"],
+  "properties": {
+    "analysis_type": {"type": "string", "enum": ["static_code_review"]},
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule", "location", "claim", "evidence_excerpt", "evidence_reason", "confidence", "confidence_reason", "suggested_fix", "needs_more_context"],
+        "properties": {
+          "id": {"type": "string"},
+          "rule": {"type": "string", "enum": ["R1_FIELDS", "R2_SIGNATURE", "R3_ORDER", "R4_PARTNER", "R5_AMOUNT", "R6_RESULTCODE", "OTHER"]},
+          "location": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["start_line", "end_line"],
+            "properties": {
+              "start_line": {"type": ["integer", "null"]},
+              "end_line": {"type": ["integer", "null"]}
+            }
+          },
+          "claim": {"type": "string"},
+          "evidence_excerpt": {"type": "string"},
+          "evidence_reason": {"type": "string"},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+          "confidence_reason": {"type": "string"},
+          "suggested_fix": {"type": "string"},
+          "needs_more_context": {"type": "boolean"}
+        }
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

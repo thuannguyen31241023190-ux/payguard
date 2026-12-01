@@ -1,0 +1,11 @@
+BỘ CHẠY THỬ B5–B6 (PayGuard)
+
+1. Chép cả thư mục b5_b6 vào trong repo payguard (cùng cấp với thư mục app).
+2. Mở PowerShell trong thư mục repo, chạy:
+   & ".\.venv\Scripts\python.exe" b5_b6\verify_ground_truth.py
+   -> kiểm tra lại đáp án bằng cách chạy thật các ca với IPN mô phỏng (không gọi AI).
+   & ".\.venv\Scripts\python.exe" b5_b6\run_b5.py --runs 3
+   -> gửi 6 ca cho AI (Groq), mỗi ca 3 lần, chấm với answers.json.
+3. Xem kết quả ở b5_b6\results\ket_qua.md. Gửi file này cho Thuận và dán số "Đạt x/18" vào cột Báo cáo của B5, B6.
+
+Lưu ý: answers.json là đáp án, script KHÔNG gửi file này cho AI. Gặp lỗi 429 thì đợi 1 phút rồi chạy lại với --cases <ca bị lỗi>.

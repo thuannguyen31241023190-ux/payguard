@@ -1,0 +1,6 @@
+Tên file: {file}
+Ngôn ngữ: {language}
+Đoạn mã cần rà soát (mỗi dòng có số dòng ở đầu):
+<<<CODE
+{numbered_code}
+CODE>>>

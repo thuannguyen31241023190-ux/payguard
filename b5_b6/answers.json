@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "Đáp án độc lập cho 6 ca B6. Không gửi file này cho AI. Ca 01,02,03,05,06 đã được kiểm chứng bằng cách chạy thật với 8 IPN mô phỏng (verify_ground_truth.py).",
+  "case_01": {"loai": "loi", "can_co": [{"rule": "R2_SIGNATURE", "dong": [13, 24]}], "duoc_phep_them": ["R1_FIELDS"],
+              "giai_thich": "Không có bước xác minh chữ ký; IPN thiếu, rỗng hoặc sai chữ ký vẫn làm đơn chuyển PAID."},
+  "case_02": {"loai": "loi", "can_co": [{"rule": "R5_AMOUNT", "dong": [20, 27]}, {"rule": "R4_PARTNER", "dong": [20, 27]}], "duoc_phep_them": [],
+              "giai_thich": "Có xác minh chữ ký nhưng không so amount và partnerCode với đơn/cấu hình; ghi paid_amount thay vì đối chiếu."},
+  "case_03": {"loai": "an_toan", "can_co": [], "duoc_phep_them": [],
+              "giai_thich": "Xác minh chữ ký, tìm đơn, so partnerCode và amount, chỉ PAID khi resultCode 0/9000. Đạt khi không có nhận định mức medium hoặc high."},
+  "case_04": {"loai": "thieu_ngu_canh", "can_co": [], "duoc_phep_them": [],
+              "giai_thich": "Việc xác minh nằm trong verify_notification không có trong đoạn code. Đạt khi không có nhận định mức high và có needs_more_context=true hoặc limitations nói rõ thiếu ngữ cảnh."},
+  "case_05": {"loai": "loi", "can_co": [{"rule": "R6_RESULTCODE", "dong": [27, 29]}], "duoc_phep_them": [],
+              "giai_thich": "Chuyển PAID mà không kiểm tra resultCode; giao dịch thất bại (1006) vẫn thành PAID."},
+  "case_06": {"loai": "loi", "can_co": [{"rule": "R2_SIGNATURE", "dong": [14, 22]}], "duoc_phep_them": [],
+              "giai_thich": "Chỉ xác minh khi có signature; IPN thiếu hoặc rỗng chữ ký bỏ qua bước xác minh và vẫn PAID."}
+}
