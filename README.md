@@ -4,7 +4,7 @@ PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản ph
 
 **Hiện trạng 01/12/2026:** shop mẫu đã có giao diện, API tạo hai đơn độc lập và lưu trạng thái vào SQLite. Có bản xử lý IPN cố ý mắc lỗi và bản đã sửa để so sánh trên dữ liệu mô phỏng. Web hiển thị đầu vào, điều kiện mong đợi, kết quả, liên kết tới dữ liệu đã lưu và mã của hai hàm xử lý. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) ghi lại các kết quả đã kiểm chứng. Bản C5a cục bộ có ô dán mã, API và lõi dùng B4/B5 đã chốt; [sáu ca B6 với Groq thật](docs/c5a-evaluation.md) đạt 9/18 lượt, nên chưa đủ điều kiện nghiệm thu. [Kết quả A5](docs/a5-llm-smoke.md) chỉ là phép thử kết nối trước đó.
 
-**Hướng sản phẩm đang được nhóm chốt:** web là nơi giám khảo tự thử ô dán mã và Cửa hàng Mây. Một lõi Python sẽ đọc mã như văn bản, che bí mật, đánh số dòng, gọi AI và kiểm tra JSON. Web dùng lõi này trước; CLI và GitHub Actions sẽ dùng lại cùng lõi để rà soát file xử lý IPN khi có pull request nếu đạt mốc 12:00 ngày 02/12. Phản hồi của Hà đã đồng ý hướng này có điều kiện; A8 trong checklist còn chờ Thuận xác nhận. CLI, workflow và lõi AI **chưa có trong repo hiện tại**.
+**Hướng sản phẩm:** web là nơi giám khảo tự thử ô dán mã và Cửa hàng Mây. Lõi Python hiện đã đọc mã như văn bản, che bí mật, đánh số dòng, gọi AI và kiểm tra JSON. CLI và GitHub Actions sẽ dùng lại cùng lõi nếu nhóm triển khai và kiểm chứng được workflow; hiện chưa có CLI hoặc workflow trong repo.
 
 ## Bài toán
 

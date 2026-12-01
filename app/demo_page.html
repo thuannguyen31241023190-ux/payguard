@@ -54,6 +54,15 @@
   <h1>PayGuard</h1>
   <p class="lead muted">Kiểm thử cách một cửa hàng mẫu xử lý thông báo thanh toán IPN. Mọi đơn hàng, chữ ký và IPN trên trang này đều do nhóm tạo để mô phỏng; không có giao dịch MoMo thật.</p>
 
+  <section class="panel" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">Hai nguồn bằng chứng riêng</h2>
+    <div class="grid">
+      <div class="card"><h3>Nhận định AI · phân tích tĩnh</h3><p>AI đọc mã Python bạn cung cấp, không chạy mã đó. Kết quả là nhận định cần đối chiếu với mã nguồn.</p><a href="#analysis-title">Đến phần phân tích AI</a></div>
+      <div class="card"><h3>Cửa hàng Mây · kiểm thử động</h3><p>Máy chủ chạy tình huống IPN mô phỏng trên hai hàm của nhóm và lưu trạng thái hai đơn để đối chiếu.</p><a href="#run-title">Đến phần chạy thử</a></div>
+    </div>
+    <p class="small muted">Chưa có lần chạy CI được liên kết. Khi có workflow và lần chạy kiểm chứng, nhóm sẽ bổ sung đường dẫn riêng; kết quả AI không được xem là kết quả chạy chương trình.</p>
+  </section>
+
   <section class="panel" aria-labelledby="method-title">
     <h2 id="method-title">Bài kiểm thử diễn ra như thế nào?</h2>
     <ol class="steps">
@@ -161,6 +170,7 @@
   });
   const analyzeButton = document.getElementById('analyze');
   const analysisCache = new Map();
+  const ANALYSIS_TIMEOUT_MS = 60000;
   analyzeButton.addEventListener('click', async () => {
     const status = document.getElementById('analysis-message');
     const report = document.getElementById('analysis-report');
@@ -173,8 +183,13 @@
       let data = analysisCache.get(cacheKey);
       const cached = Boolean(data);
       if (!data) {
-        const response = await fetch('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
-        data = await response.json();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
+        let response;
+        try {
+          response = await fetch('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload), signal: controller.signal});
+          data = await response.json();
+        } finally { clearTimeout(timer); }
         if (!response.ok) throw new Error(data.detail?.message || `Máy chủ trả lỗi ${response.status}`);
         analysisCache.set(cacheKey, data);
       }
@@ -193,7 +208,13 @@
       for (const item of data.limitations) { const li = document.createElement('li'); li.textContent = item; limits.append(li); }
       report.hidden = false;
       status.textContent = cached ? 'Đã hiển thị lại kết quả của cùng nội dung trong phiên trang này.' : 'Đã nhận phân tích tĩnh. Hãy đối chiếu từng trích dẫn với code.';
-    } catch (error) { status.textContent = `Không hoàn thành phân tích: ${error.message}`; }
+    } catch (error) {
+      const reason = error.name === 'AbortError' ? 'Quá 60 giây chờ phân tích; hãy thử lại sau.'
+        : error instanceof SyntaxError ? 'Máy chủ trả dữ liệu không đọc được; hãy thử lại sau.'
+        : error instanceof TypeError ? 'Không kết nối được máy chủ phân tích; hãy thử lại sau.'
+        : error.message || 'Không kết nối được dịch vụ phân tích.';
+      status.textContent = `Không hoàn thành phân tích: ${reason} Cửa hàng Mây bên dưới vẫn dùng được.`;
+    }
     finally { analyzeButton.disabled = false; }
   });
   const preview = {

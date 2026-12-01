@@ -73,5 +73,18 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(mismatch.status_code, 400)
         self.assertEqual(mismatch.json()["detail"]["code"], "file_content_mismatch")
 
+    def test_ai_failure_does_not_disable_shop(self):
+        from app.main import app
+        for code, status in (("rate_limited", 503), ("invalid_response", 502)):
+            with self.subTest(code=code), TestClient(app) as web, patch(
+                "app.main.analyze_code", side_effect=AnalysisError(code, "Dịch vụ AI chưa trả kết quả hợp lệ.")
+            ):
+                failed = web.post("/api/analyze", json={"file_name": "snippet.py", "code": "pass"})
+                self.assertEqual(failed.status_code, status)
+                self.assertEqual(failed.json()["detail"]["code"], code)
+                shop = web.post("/api/demo/run", json={"scenario": "missing_signature"})
+                self.assertEqual(shop.status_code, 200)
+                self.assertEqual(shop.json()["results"]["fixed"]["after"], "PENDING")
+
 if __name__ == "__main__":
     unittest.main()

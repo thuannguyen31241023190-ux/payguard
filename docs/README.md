@@ -11,6 +11,8 @@ Thư mục này có [báo cáo demo IPN C2–C4](bao-cao-demo-ipn-c2-c4.md) và 
 | Rà soát mã | Dữ liệu gửi cho AI, cách che bí mật, cách dẫn vị trí mã và cách ghi nhận trường hợp thiếu ngữ cảnh. |
 | Lõi AI dùng chung | Bản C5a cục bộ ở `app/analyzer.py` đã dùng schema B4, prompt B5 và kiểm tra JSON/trích dẫn. Sáu ca B6 đã chạy Groq thật; [đánh giá C5a](c5a-evaluation.md) ghi 9/18 lượt đạt, chưa đủ ổn định. |
 | CLI và GitHub Actions | Lệnh quét file IPN Python, workflow pull request và Job Summary; chỉ thêm khi C5a trên web chạy ổn và đạt mốc 12:00 ngày 02/12. Chưa triển khai. |
+
+**C6/C7:** Trang đã tách nhận định AI và kết quả chạy Cửa hàng Mây thành hai nguồn bằng chứng, có liên kết tới lần chạy và đơn đã lưu. Lỗi AI, 429, JSON hỏng và thời gian chờ được báo riêng; phần cửa hàng vẫn hoạt động. Xem [hướng dẫn C6–C7](c6-c7-guide.md).
 | Cài đặt và sử dụng | Phiên bản Python, thư viện, biến môi trường, lệnh chạy và địa chỉ demo. |
 | Nguồn gốc thành phần | Thư viện, dữ liệu, tài sản có sẵn và công cụ AI thực sự đã dùng. |
 

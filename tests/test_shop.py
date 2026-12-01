@@ -39,6 +39,8 @@ class ShopTests(unittest.TestCase):
         self.assertIn("Kết quả thực tế sau khi chạy mã", response.text)
         self.assertIn("Mã nguồn tạo ra kết quả", response.text)
         self.assertIn("Nhận định AI trên mã Python", response.text)
+        self.assertIn("Hai nguồn bằng chứng riêng", response.text)
+        self.assertIn("ANALYSIS_TIMEOUT_MS = 60000", response.text)
         self.assertIn('id="file-name" value="snippet.py" readonly', response.text)
         self.assertIn('id="source-file" type="file"', response.text)
         self.assertIn('value="missing_signature"', response.text)
