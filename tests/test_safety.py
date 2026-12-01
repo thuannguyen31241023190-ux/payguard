@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app.ai_limit import GLOBAL, PER_CLIENT, _all, _clients, _lock, allow_request
 from app.analyzer import analyze_code, redact_secrets
 from app.main import app
+from app import ci_scan
 
 
 class RecordingClient:
@@ -67,6 +68,17 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(response.status_code, 429)
             self.assertEqual(response.json()["detail"]["code"], "local_rate_limited")
             self.assertEqual(web.post("/api/demo/run", json={"scenario": "valid"}).status_code, 200)
+
+    def test_ci_reads_team_fixture_as_text_and_writes_no_code_to_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}), patch(
+                "app.ci_scan.analyze_code", return_value={"findings": []}
+            ) as review:
+                self.assertEqual(ci_scan.main(), 0)
+            self.assertEqual(review.call_args.args[0], "case_03.py")
+            self.assertIn("def handle_ipn", review.call_args.args[1])
+            self.assertNotIn("def handle_ipn", summary.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
