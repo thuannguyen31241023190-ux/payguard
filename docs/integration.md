@@ -18,7 +18,7 @@ payguard scan --root . --file src/payment/momo_ipn.ts --output payguard-report.j
 
 Tên file được lấy từ chính đường dẫn mà CLI đọc. Kết quả gắn lại đường dẫn tương đối của dự án. File người dùng không được chạy; Groq chỉ nhận văn bản đã che theo các mẫu hiện hỗ trợ. Bước che không bảo đảm loại hết mọi bí mật.
 
-PayGuard dùng model 20B cho Python theo bộ ca đã có, và model 120B cho các ngôn ngữ khác. Đây là lựa chọn kỹ thuật hiện tại, không phải bằng chứng chất lượng đồng đều. Bản thử thực tế đã nhận báo cáo hợp lệ cho ví dụ JavaScript và Go; chưa có bộ đánh giá chuẩn cho toàn bộ ngôn ngữ/framework. Groq có thể trả lỗi hạn mức hoặc không tạo được báo cáo hợp lệ; khi đó CLI trả mã 2 và không công bố phát hiện.
+PayGuard dùng model 20B cho Python theo bộ ca đã có, và model 120B cho các ngôn ngữ khác. Đây là lựa chọn kỹ thuật hiện tại, không phải bằng chứng chất lượng đồng đều. Bản thử thực tế đã nhận báo cáo hợp lệ cho ví dụ JavaScript, TypeScript, Go, Java, C# và PHP; đây chỉ là phép thử đường chạy với đoạn mã nhỏ, chưa đo độ đúng của từng nhận định hay mọi framework. Groq có thể trả lỗi hạn mức hoặc không tạo được báo cáo hợp lệ; khi đó CLI trả mã 2 và không công bố phát hiện.
 
 ## Dùng API mà không cài Python vào dự án
 
