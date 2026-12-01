@@ -2,9 +2,9 @@
 
 PayGuard là dự án của nhóm 2 thành viên, viết bằng Python. Sản phẩm hướng đến việc giúp lập trình viên kiểm tra cách ứng dụng xử lý thông báo thanh toán (IPN) của MoMo. Nhóm dùng một cửa hàng mẫu và giao dịch mô phỏng để minh họa; PayGuard không phải sản phẩm của MoMo.
 
-**Hiện trạng 01/12/2026:** shop mẫu đã có giao diện, API tạo hai đơn độc lập và lưu trạng thái vào SQLite. Có bản xử lý IPN cố ý mắc lỗi và bản đã sửa để so sánh trên dữ liệu mô phỏng. Web hiển thị đầu vào, điều kiện mong đợi, kết quả, liên kết tới dữ liệu đã lưu và mã của hai hàm xử lý. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) ghi lại các kết quả đã kiểm chứng. Bản C5a cục bộ có ô dán mã, API và lõi dùng B4/B5 đã chốt; [sáu ca B6 với Groq thật](docs/c5a-evaluation.md) đạt 9/18 lượt, nên chưa đủ điều kiện nghiệm thu. [Kết quả A5](docs/a5-llm-smoke.md) chỉ là phép thử kết nối trước đó.
+**Hiện trạng 02/12/2026:** sản phẩm chính là công cụ rà tĩnh mã xử lý IPN Python trong repository của người dùng qua CLI `payguard scan`. Web và API `POST /api/analyze` cũng dùng lõi đó. Cửa hàng Mây là môi trường minh họa riêng, không phải nơi người dùng phải đưa dự án của mình vào. [Hướng dẫn tích hợp](docs/integration.md) nêu cách cài, quét file của dự án và chạy trên GitHub Actions. [Báo cáo demo C2–C4](docs/bao-cao-demo-ipn-c2-c4.md) và [đánh giá C5a](docs/c5a-evaluation.md) là bằng chứng lịch sử cho các giai đoạn trước.
 
-**Hướng sản phẩm:** web là nơi giám khảo tự thử ô dán mã và Cửa hàng Mây. Lõi Python hiện đã đọc mã như văn bản, che bí mật, đánh số dòng, gọi AI và kiểm tra JSON. CLI và GitHub Actions sẽ dùng lại cùng lõi nếu nhóm triển khai và kiểm chứng được workflow; hiện chưa có CLI hoặc workflow trong repo.
+**Luồng sản phẩm:** lập trình viên chọn file Python xử lý IPN trong repo của họ → CLI đọc file như văn bản → che các mẫu bí mật → gửi mã đã che cho Groq → kiểm tra cấu trúc và trích dẫn → in quy tắc, dòng mã và mức tin cậy. Có thể ghi JSON đầy đủ khi người dùng chủ động chọn. Workflow GitHub Actions hiện có của nhóm chỉ thử fixture nội bộ; mẫu workflow trong hướng dẫn cho phép người dùng quét file trong repo của họ trên nhánh tin cậy.
 
 ## Bài toán
 
@@ -16,10 +16,10 @@ Các lỗi trong bản mô phỏng không phản ánh tình trạng của bất 
 
 1. **Cửa hàng mẫu (đã có):** server tạo đơn với giá cố định, lưu trạng thái vào SQLite và hiển thị trạng thái trước/sau IPN mô phỏng cho hai bản xử lý.
 2. **Hai tình huống lỗi (đã có trong demo nội bộ):** IPN sai chữ ký; IPN được ký hợp lệ bằng khóa giả lập nhưng số tiền không khớp đơn đã lưu. Bản cố ý mắc lỗi xác nhận đơn; bản sửa từ chối.
-3. **Rà soát mã bằng AI (bản cục bộ C5a):** người dùng chọn file Python hoặc dán đoạn mã trên web; server che mẫu bí mật, đánh số dòng, gọi Groq và kiểm tra trích dẫn trong JSON trước khi hiển thị. Sáu ca B6 đã được đánh giá nhưng kết quả còn biến động. Nếu đạt mốc, CLI sẽ đọc file Python trong repo và dùng cùng lõi.
+3. **Rà soát mã bằng AI:** CLI nhận file Python của dự án người dùng; web nhận file hoặc đoạn mã dán. Cả hai dùng cùng lõi che mẫu bí mật, đánh số dòng, gọi Groq và kiểm tra trích dẫn. Nhận xét là gợi ý cần kiểm chứng, không phải kết quả kiểm thử động.
 4. **Trình bày bằng chứng (đang hoàn thiện):** tách nhận xét AI khỏi kết quả chạy thử shop mẫu. Một bản sửa chỉ được gọi là đã kiểm chứng sau khi chạy lại bài kiểm thử phù hợp.
 
-Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính. CLI + GitHub Actions là hạng mục có mốc cắt: chỉ giới thiệu là chức năng đã có khi workflow thực sự chạy và lưu được Job Summary trên pull request mẫu.
+Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính. Workflow của nhóm đã chạy thành công trên fixture nội bộ; chưa có bằng chứng workflow quét một repository người dùng thật hoặc tạo nhận xét trên pull request.
 
 ## Cách xử lý mã và dữ liệu
 
@@ -38,7 +38,8 @@ Kiểm tra IPN lặp và xuất PDF nằm ngoài hai tình huống lỗi chính.
 | `app/ipn_demo.py` | Hai bản xử lý IPN mô phỏng để so sánh. |
 | `app/llm_smoke.py` | Thử gọi model `openai/gpt-oss-20b` qua Groq API. |
 | `app/analyzer.py` | Lõi C5a: kiểm tra đầu vào, che mẫu bí mật, gọi Groq và xác minh cấu trúc/trích dẫn của phản hồi. |
-| CLI / GitHub Actions | Chưa có. Đây là phần C5b/C8 có điều kiện, triển khai sau lõi AI và web. |
+| `app/cli.py` | CLI quét các file Python được chọn trong dự án người dùng. |
+| `.github/workflows/trusted-static-smoke.yml` | Workflow thủ công của nhóm, chỉ quét fixture nội bộ. |
 | `tests/` | Kiểm thử logic IPN và API shop mẫu. |
 | `docs/README.md` | Nguồn tham khảo và tài liệu cần bổ sung. |
 | `.env.example` | Tên biến `GROQ_API_KEY` với giá trị mẫu. |

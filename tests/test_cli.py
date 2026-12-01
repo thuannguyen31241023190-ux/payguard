@@ -1,0 +1,37 @@
+"""The project integration reads selected files, never imports them."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from app.cli import scan_file
+
+
+class ProjectScanTests(unittest.TestCase):
+    def test_reads_a_project_file_as_text_and_reports_project_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "src" / "ipn.py"
+            target.parent.mkdir()
+            target.write_text("raise RuntimeError('must not execute')\n", encoding="utf-8")
+            calls = []
+
+            def review(name, code):
+                calls.append((name, code))
+                return {"findings": [{"location": {"start_line": 1, "end_line": 1, "file": name}}]}
+
+            result = scan_file(root, "src/ipn.py", review=review)
+            self.assertEqual(calls, [("ipn.py", "raise RuntimeError('must not execute')\n")])
+            self.assertEqual(result["findings"][0]["location"]["file"], "src/ipn.py")
+
+    def test_rejects_path_outside_project(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "project"
+            root.mkdir()
+            outside = Path(folder) / "outside.py"
+            outside.write_text("pass\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "file_outside_project"):
+                scan_file(root, "../outside.py", review=lambda *_: {})
+
+
+if __name__ == "__main__":
+    unittest.main()

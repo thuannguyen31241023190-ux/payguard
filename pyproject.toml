@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "payguard-ipn"
+version = "0.1.0"
+description = "Static review of Python MoMo IPN handlers"
+requires-python = ">=3.11"
+dependencies = ["groq", "python-dotenv"]
+
+[project.scripts]
+payguard = "app.cli:main"
+
+[tool.setuptools]
+packages = ["app", "b5_b6"]
+
+[tool.setuptools.package-data]
+b5_b6 = ["*.txt", "*.json", "cases/*.py"]
