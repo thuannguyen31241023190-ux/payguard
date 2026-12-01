@@ -28,4 +28,7 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FILE_PATH: ${{ inputs.file_path }}
-        run: payguard scan --root . --file "$FILE_PATH" | tee "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: |
+          set -o pipefail
+          payguard scan --root . --file "$FILE_PATH" 2>&1 | tee "$GITHUB_STEP_SUMMARY"
