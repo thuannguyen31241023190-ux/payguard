@@ -8,13 +8,14 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from app.db import create_order, create_run, get_order, get_run, init_db, mark_paid_if_pending
 from app.ipn_demo import process_ipn_fixed, process_ipn_flawed, sign_demo_ipn
 from app.analyzer import AnalysisError, analyze_code
+from app.ai_limit import allow_request
 
 
 app = FastAPI(title="PayGuard")
@@ -95,7 +96,9 @@ class AnalyzeRequest(BaseModel):
 
 
 @app.post("/api/analyze")
-def analyze(request: AnalyzeRequest):
+def analyze(request: AnalyzeRequest, http_request: Request):
+    if not allow_request(http_request.client.host if http_request.client else "unknown"):
+        raise HTTPException(status_code=429, detail={"code": "local_rate_limited", "message": "Bạn đã gửi quá nhiều lượt phân tích. Hãy thử lại sau khoảng một phút."})
     try:
         return analyze_code(request.file_name, request.code)
     except AnalysisError as exc:
