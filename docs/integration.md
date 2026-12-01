@@ -32,7 +32,7 @@ Mọi ngôn ngữ có thể gửi HTTP đều dùng được API này. `language
 
 ## Chạy trên nhánh tin cậy bằng GitHub Actions
 
-Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ bên dưới pin phiên bản CLI ban đầu ở commit `32422c3349935adfd406c24840c53bcf3fb5f823`; để dùng hỗ trợ đa ngôn ngữ, hãy thay bằng commit mới được nhóm phát hành. Thay `src/payment/momo_ipn.ts` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
+Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ bên dưới pin phiên bản đa ngôn ngữ ở commit `1df84d72c6c44373858bcc725932fc321f056bf1`. Thay `src/payment/momo_ipn.ts` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
 
 ```yaml
 name: PayGuard project scan
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: thuannguyen31241023190-ux/payguard
-          ref: 32422c3349935adfd406c24840c53bcf3fb5f823
+          ref: 1df84d72c6c44373858bcc725932fc321f056bf1
           path: .payguard-tool
           token: ${{ secrets.PAYGUARD_READ_TOKEN }}
           persist-credentials: false
