@@ -4,7 +4,7 @@ PayGuard rà **mã xử lý IPN của chính dự án bạn**, dù dự án vi�
 
 ## Chạy trên máy của lập trình viên
 
-1. Nếu dùng CLI, tạo môi trường Python 3.11+ **riêng cho PayGuard**, không thêm Python vào dự án của bạn. Nếu có quyền đọc repository nhóm, clone PayGuard rồi chạy `python -m pip install <đường-dẫn-đến-payguard>`. Có thể cài wheel `payguard_ipn-0.2.0-py3-none-any.whl` do nhóm cung cấp bằng `python -m pip install <đường-dẫn-wheel>`. Repository hiện là private và nhóm chưa xuất bản lên PyPI.
+1. Nếu dùng CLI, tạo môi trường Python 3.11+ **riêng cho PayGuard**, không thêm Python vào dự án của bạn. Clone [repository công khai](https://github.com/thuannguyen31241023190-ux/payguard) rồi chạy `python -m pip install <đường-dẫn-đến-payguard>`. Có thể cài wheel `payguard_ipn-0.2.0-py3-none-any.whl` do nhóm cung cấp bằng `python -m pip install <đường-dẫn-wheel>`. Nhóm chưa xuất bản lên PyPI.
 2. Đặt `GROQ_API_KEY` trong biến môi trường của máy chạy. Đừng đưa khóa vào mã hoặc Git. PayGuard gửi nội dung file sau bước che mẫu bí mật tới Groq; chỉ chọn mã được phép chia sẻ.
 3. Từ thư mục gốc của **dự án của bạn**, chạy `payguard scan --file src/payment/momo_ipn.ts` hoặc đường dẫn file thật của bạn. Có thể lặp `--file` để quét nhiều file. PayGuard nhận diện ngôn ngữ theo đuôi file; nếu đuôi lạ, thêm `--language "Tên ngôn ngữ"`. Chỉ truyền file mã nguồn UTF-8 và đường dẫn tương đối nằm trong dự án; công cụ từ chối file ngoài thư mục gốc, kể cả liên kết tượng trưng trỏ ra ngoài.
 4. Đọc quy tắc R1–R6, số dòng và mức tin cậy trên terminal. Muốn giữ báo cáo JSON đầy đủ, thêm `--output payguard-report.json` rồi giữ file này ở nơi riêng tư: báo cáo có thể chứa trích đoạn mã. Thêm `--fail-on-findings` nếu muốn CI trả mã 1 khi có phát hiện. Mã 2 là lỗi đọc file hoặc phân tích; không nên diễn giải là “không có lỗi”.
@@ -32,7 +32,7 @@ Mọi ngôn ngữ có thể gửi HTTP đều dùng được API này. `language
 
 ## Chạy trên nhánh tin cậy bằng GitHub Actions
 
-Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ bên dưới pin phiên bản đa ngôn ngữ ở commit `1df84d72c6c44373858bcc725932fc321f056bf1`. Thay `src/payment/momo_ipn.ts` bằng file thật. Tạo repository secrets `GROQ_API_KEY` và `PAYGUARD_READ_TOKEN` trong repository của bạn. Token thứ hai chỉ cần quyền đọc repository PayGuard private. Nếu nhóm phát hành wheel ở nơi runner có quyền tải, có thể cài wheel và bỏ token này.
+Tạo `.github/workflows/payguard.yml` trong repository của **bạn**. Ví dụ bên dưới pin phiên bản đa ngôn ngữ ở commit `1df84d72c6c44373858bcc725932fc321f056bf1`. Thay `src/payment/momo_ipn.ts` bằng file thật. Tạo repository secret `GROQ_API_KEY` trong repository của bạn. PayGuard hiện là repo công khai nên không cần token đọc repo riêng.
 
 ```yaml
 name: PayGuard project scan
@@ -57,7 +57,6 @@ jobs:
           repository: thuannguyen31241023190-ux/payguard
           ref: 1df84d72c6c44373858bcc725932fc321f056bf1
           path: .payguard-tool
-          token: ${{ secrets.PAYGUARD_READ_TOKEN }}
           persist-credentials: false
       - run: python -m pip install ./.payguard-tool
       - name: Review project IPN file
