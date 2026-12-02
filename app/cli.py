@@ -14,6 +14,9 @@ def markdown_summary(reports: list[dict]) -> str:
     lines = ["# Kết quả rà mã PayGuard", "", "Chỉ phân tích tĩnh; nhận định cần được người đọc kiểm tra lại.", ""]
     for report in reports:
         lines.extend([f"## {report['project_file']}", ""])
+        if report.get("error"):
+            lines.extend([f"Không có báo cáo: {report['error']}. Cần chạy lại file này.", ""])
+            continue
         findings = report["findings"]
         if not findings:
             lines.extend(["Không có phát hiện trong lượt phân tích này; không thể suy ra mã an toàn tuyệt đối.", ""])
@@ -71,13 +74,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fail-on-findings", action="store_true", help="Trả mã 1 nếu AI đưa ra phát hiện; vẫn cần người rà lại")
     args = parser.parse_args(argv)
     reports = []
+    errors = []
     for file_name in args.files:
         try:
             report = scan_file(args.root, file_name, language=args.language)
         except (OSError, ValueError, AnalysisError) as exc:
             code = exc.code if isinstance(exc, AnalysisError) else str(exc) if isinstance(exc, ValueError) else "file_error"
             print(f"PayGuard: {file_name}: {code}", file=sys.stderr)
-            return 2
+            errors.append(code)
+            reports.append({"project_file": file_name, "findings": [], "error": code})
+            continue
         reports.append(report)
         print(f"PayGuard: {report['project_file']}: {len(report['findings'])} phát hiện; chỉ phân tích tĩnh, chưa chạy thử.")
         for finding in report["findings"]:
@@ -89,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.summary:
         args.summary.parent.mkdir(parents=True, exist_ok=True)
         args.summary.write_text(markdown_summary(reports), encoding="utf-8")
+    if errors:
+        return 2
     return 1 if args.fail_on_findings and any(item["findings"] for item in reports) else 0
 
 
