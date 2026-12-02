@@ -1,8 +1,12 @@
 # Đánh giá C5a — trạng thái hiện tại và các lần thử lịch sử
 
+## Cập nhật 03/12/2026
+
+Lõi trên `main` có **30/30 kiểm thử tự động đạt**. [Biên bản E1](e1-e2-kiem-thu.md) và `b5_b6/results_e1/` lưu kết quả sáu ca B6, ba lượt mỗi ca: **16/18 lượt đạt**; case_03 có một lượt báo nhầm R1, case_06 có một lượt chỉ sai dòng. Các phép thử này chạy qua lõi `app/analyzer.py`. Ngày 03/12, API công khai `POST /api/analyze` trả 200 và đạt rubric cho đủ sáu ca, mỗi ca một lượt thành công; case_05 cần thử lại sau một lỗi dịch vụ và một lần bị giới hạn 429. Trên giao diện web, chọn và phân tích sáu file B6 trong sáu lượt đều hiển thị báo cáo phù hợp rubric. Một lệnh CLI cùng ngày quét đủ sáu file nhưng case_06 không có finding ở lượt đó, cho thấy độ đúng AI vẫn biến thiên. Tiêu chí chạy sáu ca trên web của C5a đã được kiểm chứng; điều này không chứng minh độ chính xác tuyệt đối hoặc khả năng chạy ổn định ở mọi lượt.
+
 ## Trạng thái 02/12/2026
 
-Nhóm xác nhận các ca B6 còn lại đã đạt và đánh dấu C5a hoàn thành trong Checklist PayGuard. Web hiện có ô chọn file/dán mã nhiều ngôn ngữ, lõi dùng B4/B5, che mẫu bí mật và từ chối phản hồi sai JSON/trích dẫn. Bộ kiểm thử tự động hiện tại đạt **28/28**, nhưng chủ yếu kiểm tra hành vi phần mềm bằng client giả; nó không chứng minh tỷ lệ AI phát hiện đúng. Bảng chạy B6 mới sau xác nhận của nhóm chưa được lưu vào repo, nên Codex chưa thể xác minh độc lập tỷ lệ của toàn bộ sáu ca. Các kết luận “chưa nghiệm thu” bên dưới là ảnh chụp ở **mốc thử cũ**, không phải trạng thái checklist hiện tại.
+Tại mốc 02/12, nhóm xác nhận các ca B6 còn lại đã đạt và đánh dấu C5a hoàn thành trong Checklist PayGuard. Web có ô chọn file/dán mã nhiều ngôn ngữ, lõi dùng B4/B5, che mẫu bí mật và từ chối phản hồi sai JSON/trích dẫn. Khi đó bộ kiểm thử tự động đạt **28/28**; con số lịch sử này không còn là kết quả hiện tại. Lúc ghi nhận, bảng B6 mới chưa lưu vào repo. Xem bản cập nhật 03/12 ở trên để biết kết quả hiện có và giới hạn của bằng chứng.
 
 Web công khai `https://payguard-ctok.onrender.com/` và `/docs` trả HTTP 200 ngày 02/12; OpenAPI có trường `language` của API phân tích. Việc trang mở được không chứng minh sáu ca B6 đã chạy thành công trên bản deploy. Các phép thử thật với đoạn mã ngắn JavaScript, TypeScript, Go, Java, C# và PHP chỉ xác nhận luồng đa ngôn ngữ tạo được báo cáo hợp lệ, chưa là bộ chấm độ đúng. Xem [hướng dẫn tích hợp](integration.md).
 

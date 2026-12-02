@@ -2,8 +2,8 @@
 
 | Chủ đề | Tài liệu và trạng thái |
 | --- | --- |
-| Sử dụng trong dự án người dùng | [Hướng dẫn CLI, API và GitHub Actions](integration.md). CLI và API đọc mã nhiều ngôn ngữ dưới dạng văn bản; repo còn private, Dockerfile chưa được build trên máy hiện tại. |
-| Lõi AI và bộ ca B4–B6 | [Đánh giá C5a](c5a-evaluation.md) phân biệt các kết quả B6 lịch sử với xác nhận hoàn thành của nhóm. Các phép thử tự động kiểm tra hợp đồng JSON và trích dẫn, chưa đo độ đúng trên mọi ngôn ngữ. |
+| Sử dụng trong dự án người dùng | [Hướng dẫn CLI, API và GitHub Actions](integration.md). CLI và API đọc mã nhiều ngôn ngữ dưới dạng văn bản; repo hiện công khai, Dockerfile chưa được build trên máy hiện tại. |
+| Lõi AI và bộ ca B4–B6 | [Đánh giá C5a](c5a-evaluation.md) phân biệt các kết quả lịch sử với E1 mới nhất (16/18 lượt). Các phép thử tự động kiểm tra hợp đồng JSON và trích dẫn, chưa đo độ đúng trên mọi ngôn ngữ hoặc xác nhận đủ sáu ca trên web sau sửa. |
 | Hai nguồn bằng chứng và lỗi AI | [Hướng dẫn C6–C7](c6-c7-guide.md): nhận định tĩnh, kiểm thử shop mô phỏng, 429 và phản hồi sai. |
 | An toàn S1–S5 | [Ranh giới dữ liệu, secret, rate limit và log](s1-s5-safety.md). |
 | Cửa hàng Mây C2–C4 | [Kết quả IPN mô phỏng](bao-cao-demo-ipn-c2-c4.md) và dữ liệu trong `evidence/`. Đây không phải kiểm thử cửa hàng thật. |
