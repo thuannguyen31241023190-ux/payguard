@@ -74,3 +74,5 @@ Mẫu này quét file trong repository đang chạy workflow, không phải fixt
 - **IPN**: thông báo kết quả thanh toán gửi từ MoMo tới máy chủ của cửa hàng.
 - **Fixture**: dữ liệu thử do nhóm tạo; chỉ dùng trong demo và kiểm thử nội bộ.
 - **GitHub Actions Secret**: nơi lưu khóa cho workflow, không đưa giá trị vào YAML.
+
+PR minh họa: [kết quả quét sáu ca B6](https://github.com/thuannguyen31241023190-ux/payguard/pull/4). Báo cáo CI là gợi ý rà mã tĩnh; cần đối chiếu bằng kiểm thử.
