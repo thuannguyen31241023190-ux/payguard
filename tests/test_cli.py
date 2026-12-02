@@ -1,12 +1,28 @@
 """The project integration reads selected files, never imports them."""
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from app.cli import markdown_summary, scan_file
+from app.cli import main, markdown_summary, scan_file
 
 
 class ProjectScanTests(unittest.TestCase):
+    def test_cli_keeps_a_summary_when_one_file_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            summary = Path(folder) / "summary.md"
+            def review(_root, name, **_kwargs):
+                if name == "first.py":
+                    raise ValueError("invalid_citation")
+                return {"project_file": name, "findings": []}
+            with patch("app.cli.scan_file", side_effect=review):
+                code = main(["scan", "--root", folder, "--file", "first.py", "--file", "second.py", "--summary", str(summary)])
+            self.assertEqual(code, 2)
+            content = summary.read_text(encoding="utf-8")
+            self.assertIn("first.py", content)
+            self.assertIn("invalid_citation", content)
+            self.assertIn("second.py", content)
+
     def test_markdown_summary_contains_review_evidence(self):
         report = {"project_file": "src/ipn.py", "findings": [{"rule": "R2_SIGNATURE", "location": {"start_line": 18}, "claim": "Thiếu xác minh chữ ký", "evidence_excerpt": "order.status = 'PAID'", "evidence_reason": "Cập nhật trước xác minh", "confidence": "high", "suggested_fix": "Xác minh trước khi cập nhật"}]}
         summary = markdown_summary([report])
