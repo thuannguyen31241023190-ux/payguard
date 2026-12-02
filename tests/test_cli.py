@@ -3,10 +3,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.cli import scan_file
+from app.cli import markdown_summary, scan_file
 
 
 class ProjectScanTests(unittest.TestCase):
+    def test_markdown_summary_contains_review_evidence(self):
+        report = {"project_file": "src/ipn.py", "findings": [{"rule": "R2_SIGNATURE", "location": {"start_line": 18}, "claim": "Thiếu xác minh chữ ký", "evidence_excerpt": "order.status = 'PAID'", "evidence_reason": "Cập nhật trước xác minh", "confidence": "high", "suggested_fix": "Xác minh trước khi cập nhật"}]}
+        summary = markdown_summary([report])
+        for expected in ("src/ipn.py", "dòng 18", "Thiếu xác minh chữ ký", "order.status = 'PAID'", "high"):
+            self.assertIn(expected, summary)
+
     def test_reads_a_project_file_as_text_and_reports_project_path(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
