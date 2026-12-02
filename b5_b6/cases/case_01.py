@@ -22,4 +22,3 @@ def handle_ipn(payload, orders, config):
         order["status"] = "PAID"
         order["trans_id"] = payload.get("transId")
     return 204, ""
-# PR minh hoa ket qua ra ma B6
