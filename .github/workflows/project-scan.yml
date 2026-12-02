@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'b5_b6/cases/**'
+      - 'docs/integration.md'
   workflow_dispatch:
     inputs:
       file_path:
