@@ -50,7 +50,7 @@ class ShopTests(unittest.TestCase):
         self.assertIn('value="order_id_mismatch"', response.text)
         self.assertIn('id="sample-select"', response.text)
         self.assertIn("Các mã R1–R6 nghĩa là gì?", response.text)
-        self.assertNotIn("github.com/thuannguyen31241023190-ux/payguard/actions", response.text)
+        self.assertIn("github.com/thuannguyen31241023190-ux/payguard/actions/runs/", response.text)
 
     def test_sample_endpoint_serves_only_fixed_cases(self):
         response = self.client.get("/api/samples/case_01")

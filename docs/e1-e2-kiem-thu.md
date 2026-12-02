@@ -1,6 +1,6 @@
 # E1–E2 — Biên bản kiểm thử (Hà)
 
-Ngày thử: 02/12/2026 · Bản thử: nhánh `kiem-thu` (prompt của Thuận + khung JSON, sửa lỗi che nhầm, sửa lõi phân tích ngày 03/12; 30/30 kiểm thử tự động đạt) · Web công khai: https://payguard-ctok.onrender.com/
+Ngày thử: 02/12/2026 · Bản thử: nhánh `kiem-thu` (prompt của Thuận + khung JSON, sửa lỗi che nhầm, sửa lõi phân tích và sửa giao diện sau E2 ngày 03/12; 31/31 kiểm thử tự động đạt) · Web công khai: https://payguard-ctok.onrender.com/
 
 Đáp án độc lập của 6 ca B6 ở `b5_b6/answers.json`, đã kiểm chứng bằng `python b5_b6\verify_ground_truth.py` (chạy thật 8 IPN mô phỏng; khớp đáp án). Nhận định AI là phân tích tĩnh; kết quả Cửa hàng Mây là kiểm thử động trên mã mô phỏng do nhóm viết.
 
@@ -41,7 +41,7 @@ Kết quả từng lần: `b5_b6/results_e1_truoc_sua/` (13/18, trước sửa),
 
 Cách thử: mục **Nhận định AI trên mã nguồn của bạn** → **Chọn file mã nguồn để phân tích** → chọn `b5_b6/cases/case_0x.py` → **Phân tích code**. So với bảng đáp án trong `answers.json`.
 
-Lần thử ngày 02/12, khi web **chưa** deploy bản sửa lõi: đúng 2/6 ca. Bảng này giữ làm bằng chứng trước khi sửa; sau khi deploy sẽ thử lại 6 ca và thêm bảng mới.
+Lần thử ngày 02/12, khi web **chưa** deploy bản sửa lõi: đúng 2/6 ca. Bảng này giữ làm bằng chứng trước khi sửa; kết quả sau khi deploy ở bảng tiếp theo.
 
 | Ca | Web trả về (quy tắc · dòng · mức chắc chắn) hoặc thông báo lỗi | Đúng đáp án? | Ghi chú giao diện |
 |---|---|---|---|
@@ -87,12 +87,13 @@ PayGuard: case_03.py: 0 phát hiện; chỉ phân tích tĩnh, chưa chạy th�
 | 2 | CLI dừng ở file lỗi đầu tiên, các file sau không được quét | Lệnh CLI ở E1.4 trước sửa | Nên sửa | Chưa sửa cách xử lý lỗi; sau khi sửa lõi, lần chạy E1.4 không gặp lỗi nên quét đủ hai file |
 | 3 | AI đôi khi gán nhầm R1 hoặc chỉ sai dòng (sau sửa: case_03 1/3 báo nhầm R1, case_06 1/3 chỉ dòng 30; trên web case_06 có thêm R1 thừa) | Bảng E1.2 | Ghi nhận | Nêu trung thực trên slide |
 | 4 | Câu "Cửa hàng Mây bên dưới vẫn dùng được." dính liền sau thông báo lỗi | E1.3 | Nên sửa | **Đã sửa** trong `app/demo_page.html`: thêm dấu chấm khi thông báo lỗi chưa có dấu kết câu |
+| 5 | Sáu chỗ giám khảo dễ khựng lại trên trang (mục 1–6 ở E2) | E2 | Nên sửa | **Đã sửa** ngày 03/12, xem phần "Đã sửa sau E2"; cần kiểm tra lại trên web sau khi deploy |
 
 ## E2. Dùng thử như giám khảo
 
-Ngày thử: 03/12/2026, sau khi deploy bản sửa lõi.
+### E2.1 Lần thử của người dùng
 
-**Người thử và thiết bị:** Claude (trợ lý AI của Hà) đóng vai giám khảo lần đầu vào trang, chỉ dùng link và nội dung trên trang, không xem tài liệu nhóm trong lúc thử. Trình duyệt dựng sẵn trong ứng dụng Claude trên máy của Hà. Khung điện thoại là giả lập 375×812 (Android Chrome); chưa thử trên điện thoại thật.
+Ngày thử: 03/12/2026, sau khi deploy bản sửa lõi. Người thử chỉ dùng link và nội dung trên trang, không hỏi nhóm.
 
 | Bước | Việc giám khảo làm | Máy tính (khung rộng) | Giả lập điện thoại 375×812 |
 |---|---|---|---|
@@ -114,6 +115,16 @@ Trang không bị tràn ngang ở khung điện thoại (độ rộng nội dung
 6. Liên kết "Lần CI kiểm thử fixture nội bộ" trỏ tới repo private; trang đã ghi chú, nhưng giám khảo bấm vào vẫn không mở được.
 7. Bốn nhận định của đoạn mã thử đều chỉ cùng dòng 6, người đọc có thể thắc mắc vì sao.
 
-**Đề xuất (chưa sửa, chờ nhóm quyết định):** thêm nút "Dùng mã mẫu" hoặc ghi rõ trong hướng dẫn 1 trang file nào để thử (mục 3); thêm một dòng chú giải R1–R6 (mục 2); đổi cách viết kết luận Cửa hàng Mây thành "bản lỗi bị lừa, đúng như dự kiến" (mục 4); thống nhất tên trạng thái (mục 5).
+**Đã sửa sau E2 (03/12, trong `app/demo_page.html`, `app/main.py`; thêm 1 test, 31/31 đạt):**
 
-**Kết luận E2:** đi được đủ 5 bước trên cả hai khung hình chỉ với link, không cần hỏi nhóm. Các điểm khó hiểu ở trên không chặn việc dùng thử nhưng có thể làm giám khảo hiểu sai kết quả.
+- Mục 1: viết lại đoạn giới thiệu, giải thích IPN và CLI; bỏ các chữ "repository", "fixture"; ghi rõ SQLite là cơ sở dữ liệu của máy chủ.
+- Mục 2: thêm phần bấm mở "Các mã R1–R6 nghĩa là gì?" dưới kết quả AI, nội dung theo định nghĩa trong prompt.
+- Mục 3: thêm ô "Chưa có mã? Chọn một mã mẫu" với 3 mẫu (thiếu xác minh chữ ký; thiếu đối chiếu số tiền và mã đối tác; mã đã kiểm tra đủ). Máy chủ chỉ trả đúng 3 file cố định trong `b5_b6/cases`.
+- Mục 4: kết luận nêu bản đã sửa trước; nhãn của bản lỗi cố ý đổi thành "Bị lừa · đúng dự kiến" màu cam khi nó chấp nhận IPN không hợp lệ.
+- Mục 5: trạng thái ghi thống nhất "Chờ thanh toán (PENDING)", "Đã thanh toán (PAID)".
+- Mục 6: Thuận đã chuyển kho mã sang công khai nên giữ liên kết tới lần chạy CI; câu được viết lại cho dễ hiểu (giải thích CLI và CI, bỏ chữ "fixture") và ghi kho mã đang để công khai trên GitHub.
+- Mục 7: chưa sửa, do cách AI chọn dòng trích dẫn; ghi nhận cùng lỗi #3 ở E1.5.
+
+Đã chạy thử trang trên máy chủ thử ở khung 375×812: chọn mẫu nạp đúng file, kết luận và nhãn hiển thị như trên, không lỗi JavaScript, không tràn ngang. Cần kiểm tra lại trên web công khai sau khi deploy.
+
+**Kết luận E2.1:** đi được đủ 5 bước trên cả hai khung hình chỉ với link, không cần hỏi nhóm. Các điểm khó hiểu ở trên không chặn việc dùng thử nhưng có thể làm giám khảo hiểu sai kết quả.
