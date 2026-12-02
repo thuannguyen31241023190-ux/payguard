@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 from groq import Groq
-from b5_b6.run_b5 import check_report, mask_secrets, number_lines
+from b5_b6.run_b5 import LIMIT, check_report, mask_secrets, number_lines
 from app.languages import detect_language
 
 HERE = Path(__file__).resolve().parents[1] / "b5_b6"
@@ -37,6 +37,8 @@ def validate_file_content(file_name: str, code: str) -> str:
 
 def _request_review(client: Any, key: str | None, system: str, user: str, schema: dict, feedback: str = "", prior: dict | None = None, json_mode: bool = False, model: str = MODEL) -> dict:
     try:
+        if json_mode:  # json_object khong rang buoc cau truc, nen dua schema vao prompt
+            system = system + "\n\nSCHEMA JSON BẮT BUỘC:\n" + json.dumps(schema, ensure_ascii=False)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         if feedback:
             if prior is not None:
@@ -66,6 +68,11 @@ def _request_review(client: Any, key: str | None, system: str, user: str, schema
             raise AnalysisError("rate_limited", "Dịch vụ AI đang hết hạn mức." + detail) from exc
         raise AnalysisError("service_error", "Không gọi được dịch vụ AI lúc này.") from exc
 
+def _ensure_limit(value: Any) -> None:
+    """Cau gioi han phan tich tinh la su that co dinh cua san pham; chuong trinh tu bao dam thay vi tu choi ca bao cao."""
+    if isinstance(value, dict) and isinstance(value.get("limitations"), list) and not any("chưa chạy thử" in str(x) for x in value["limitations"]):
+        value["limitations"].insert(0, LIMIT)
+
 def analyze_code(file_name: str, code: str, *, language: str | None = None, source: str = "web", commit: str | None = None, client: Any = None) -> dict:
     if not isinstance(file_name, str) or not file_name.strip() or len(file_name) > 120 or any(c in file_name for c in "\r\n\t"):
         raise AnalysisError("invalid_input", "Tên file không hợp lệ.")
@@ -91,6 +98,7 @@ def analyze_code(file_name: str, code: str, *, language: str | None = None, sour
     for _ in range(2):
         try:
             value = _request_review(client, key, system, user, schema, feedback, prior, json_mode=bool(last_error and last_error.code == "provider_schema_error"), model=selected_model)
+            _ensure_limit(value)
             errors, warnings = check_report(value, safe_code)
             if errors:
                 feedback = "JSON trước sai hợp đồng B4: " + "; ".join(errors) + ". Hãy xuất lại toàn bộ JSON đúng schema."

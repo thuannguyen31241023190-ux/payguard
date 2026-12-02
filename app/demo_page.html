@@ -219,7 +219,7 @@
         : error instanceof SyntaxError ? 'Máy chủ trả dữ liệu không đọc được; hãy thử lại sau.'
         : error instanceof TypeError ? 'Không kết nối được máy chủ phân tích; hãy thử lại sau.'
         : error.message || 'Không kết nối được dịch vụ phân tích.';
-      status.textContent = `Không hoàn thành phân tích: ${reason} Cửa hàng Mây bên dưới vẫn dùng được.`;
+      status.textContent = `Không hoàn thành phân tích: ${/[.!?]$/.test(reason) ? reason : reason + '.'} Cửa hàng Mây bên dưới vẫn dùng được.`;
     }
     finally { analyzeButton.disabled = false; }
   });

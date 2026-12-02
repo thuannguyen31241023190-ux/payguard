@@ -1,0 +1,43 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Trong đoạn mã được cung cấp, có hai điểm có thể thiếu các bước kiểm tra quan trọng theo các quy tắc R3_ORDER và R6_RESULTCODE. Các hàm được gọi có thể thực hiện một số kiểm tra, nhưng chi tiết nội dung không được hiển thị trong đoạn mã, nên đánh giá mức độ thiếu sót dựa trên luồng xử lý hiện tại.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R3_ORDER",
+      "location": {
+        "start_line": 9,
+        "end_line": 9,
+        "file": "case_04.py"
+      },
+      "claim": "Không kiểm tra xem đơn hàng có tồn tại trước khi cập nhật trạng thái",
+      "evidence_excerpt": "order = load_order(result.order_id)",
+      "evidence_reason": "Dòng này chỉ tải đơn mà không kiểm tra giá trị trả về, có thể gây lỗi khi order là None hoặc không tồn tại.",
+      "confidence": "medium",
+      "confidence_reason": "Hàm load_order có thể trả về None nếu order không tồn tại, nhưng không có kiểm tra trong đoạn mã.",
+      "suggested_fix": "Thêm kiểm tra `if order is None: return 404, \"Order not found\"` trước khi thực hiện các thao tác tiếp theo.",
+      "needs_more_context": true
+    },
+    {
+      "id": "F2",
+      "rule": "R6_RESULTCODE",
+      "location": {
+        "start_line": 10,
+        "end_line": 10,
+        "file": "case_04.py"
+      },
+      "claim": "Không xác thực resultCode trước khi đánh dấu đơn đã thanh toán",
+      "evidence_excerpt": "if result.success:",
+      "evidence_reason": "Điều kiện chỉ dựa trên result.success mà không kiểm tra giá trị resultCode (ví dụ 0 hoặc 9000).",
+      "confidence": "medium",
+      "confidence_reason": "Không biết nội dung của result.success, nhưng có thể không liên quan đến resultCode.",
+      "suggested_fix": "Thêm điều kiện kiểm tra `if result.success and result.code in (0, 9000):` trước khi gọi `order.mark_paid`.",
+      "needs_more_context": true
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu bước xác minh chữ ký HMAC-SHA256 trước khi cập nhật trạng thái đơn, dẫn đến rủi ro chấp nhận dữ liệu giả.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R2_SIGNATURE",
+      "location": {
+        "start_line": 22,
+        "end_line": 22,
+        "file": "case_01.py"
+      },
+      "claim": "Không xác minh chữ ký HMAC-SHA256 của IPN trước khi đánh dấu đơn đã thanh toán",
+      "evidence_excerpt": "order[\"status\"] = \"PAID\"",
+      "evidence_reason": "Dòng này thực hiện cập nhật trạng thái đơn mà không có bất kỳ bước kiểm tra chữ ký nào trong luồng xử lý IPN",
+      "confidence": "high",
+      "confidence_reason": "Mã không gọi hàm xác minh chữ ký và không có điều kiện kiểm tra chữ ký trước khi thực hiện hành động rủi ro",
+      "suggested_fix": "Thêm bước xác minh chữ ký HMAC-SHA256 (so sánh với chữ ký gửi trong payload) trước khi cập nhật trạng thái đơn",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

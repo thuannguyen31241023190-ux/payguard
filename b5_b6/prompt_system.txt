@@ -33,6 +33,7 @@ NHỮNG ĐIỀU KHÔNG ĐƯỢC LÀM
 - Không nêu vấn đề ngoài phạm vi xử lý IPN (phong cách viết mã, hiệu năng...).
 
 ĐẦU RA
-- Chỉ trả về một đối tượng JSON đúng cấu trúc đã cho: analysis_type luôn là "static_code_review"; summary; findings; limitations.
+- Chỉ trả về MỘT đối tượng JSON có đúng 4 trường cấp cao nhất, theo khung sau. Không trả về riêng một nhận định; mọi nhận định phải nằm trong mảng findings, kể cả khi chỉ có một nhận định.
+{"analysis_type": "static_code_review", "summary": "...", "findings": [ {nhận định}, ... ], "limitations": ["..."]}
 - Viết các trường văn bản bằng tiếng Việt; giữ nguyên tên biến và mã.
 - limitations luôn có câu "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình." và thêm giới hạn khác nếu có.

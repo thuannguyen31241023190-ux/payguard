@@ -1,0 +1,43 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu các bước kiểm tra quan trọng liên quan đến đối tác và số tiền, dẫn tới khả năng ghi nhận đơn đã thanh toán sai.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R4_PARTNER",
+      "location": {
+        "start_line": 20,
+        "end_line": 20,
+        "file": "case_02.py"
+      },
+      "claim": "Thiếu kiểm tra partnerCode trong IPN so với cấu hình của website",
+      "evidence_excerpt": "order = orders.get(payload[\"orderId\"])",
+      "evidence_reason": "Dòng này chỉ lấy đơn mà không xác thực partnerCode, do đó IPN từ đối tác giả mạo có thể được chấp nhận",
+      "confidence": "high",
+      "confidence_reason": "Mã hoàn toàn nằm trong đoạn, không có hàm kiểm tra partnerCode được gọi",
+      "suggested_fix": "Thêm kiểm tra: if payload.get(\"partnerCode\") != config.get(\"partnerCode\"): return 400, \"invalid partner\"",
+      "needs_more_context": false
+    },
+    {
+      "id": "F2",
+      "rule": "R5_AMOUNT",
+      "location": {
+        "start_line": 25,
+        "end_line": 25,
+        "file": "case_02.py"
+      },
+      "claim": "Thiếu so sánh amount trong IPN với số tiền của đơn đã lưu trước khi cập nhật trạng thái",
+      "evidence_excerpt": "order[\"paid_amount\"] = int(payload[\"amount\"])",
+      "evidence_reason": "Dòng này trực tiếp ghi số tiền từ IPN vào đơn mà không so sánh với số tiền đã lưu, cho phép ghi nhận sai số tiền",
+      "confidence": "high",
+      "confidence_reason": "Mã rõ ràng không có bước kiểm tra số tiền, toàn bộ luồng nằm trong đoạn",
+      "suggested_fix": "Trước khi cập nhật, kiểm tra: if int(payload[\"amount\"]) != order.get(\"amount\"): return 400, \"amount mismatch\"",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN có thể thiếu các bước kiểm tra quan trọng, đặc biệt là xác thực mã kết quả thanh toán. Việc xác thực chi tiết của hàm `verify_notification` không được hiển thị trong đoạn mã, nên không thể chắc chắn rằng các điều kiện R2_SIGNATURE, R4_PARTNER, R5_AMOUNT, và R6_RESULTCODE đã được thực hiện đầy đủ.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R6_RESULTCODE",
+      "claim": "Không kiểm tra resultCode trước khi đánh dấu đơn đã thanh toán",
+      "location": {
+        "start_line": 11,
+        "end_line": 11,
+        "file": "case_04.py"
+      },
+      "evidence_excerpt": "order.mark_paid(result.transaction_id)",
+      "evidence_reason": "Dòng này gán trạng thái đã thanh toán mà không có điều kiện kiểm tra resultCode = 0 hoặc 9000",
+      "confidence": "medium",
+      "confidence_reason": "Hàm verify_notification có thể chưa kiểm tra resultCode; đoạn mã không thể xác định điều kiện này",
+      "suggested_fix": "Thêm điều kiện kiểm tra resultCode trước khi gọi order.mark_paid, ví dụ: `if result.result_code in (0, 9000):`",
+      "needs_more_context": true
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

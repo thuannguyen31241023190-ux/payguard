@@ -105,6 +105,30 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(client.calls, 2)
         self.assertEqual(client.second_format, "json_object")
 
+    def test_json_object_retry_sends_schema(self):
+        answer = json.dumps({"analysis_type": "static_code_review", "summary": "Không thấy lỗi trong phạm vi mã", "findings": [], "limitations": ["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}, ensure_ascii=False)
+        class SchemaClient(FakeClient):
+            def create(self, **kwargs):
+                if self.calls == 0:
+                    self.calls += 1
+                    error = RuntimeError("provider schema failure")
+                    error.status_code = 400
+                    error.body = {"error": {"code": "json_validate_failed"}}
+                    raise error
+                return super().create(**kwargs)
+        client = SchemaClient(answer)
+        analyze_code("handler.py", "ok = True", client=client)
+        self.assertIn("SCHEMA JSON BẮT BUỘC", client.messages[0]["content"])
+        self.assertIn("evidence_excerpt", client.messages[0]["content"])
+
+    def test_missing_static_limit_is_added_not_rejected(self):
+        answer = json.dumps({"analysis_type": "static_code_review", "summary": "Không thấy lỗi trong phạm vi mã", "findings": [], "limitations": ["Không thấy toàn bộ dự án."]}, ensure_ascii=False)
+        client = FakeClient(answer)
+        result = analyze_code("handler.py", "ok = True", client=client)
+        self.assertEqual(client.calls, 1)
+        self.assertEqual(result["limitations"][0], "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình.")
+        self.assertIn("Không thấy toàn bộ dự án.", result["limitations"])
+
     def test_http_endpoint(self):
         from app.main import app
         with TestClient(app) as web, patch("app.main.analyze_code", return_value={"analysis_type": "static_code_review", "summary": "Đã phân tích", "findings": [], "limitations": [], "source": "web"}):

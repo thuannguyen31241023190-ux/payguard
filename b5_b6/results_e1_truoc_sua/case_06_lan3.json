@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu kiểm tra tính đầy đủ của các trường dữ liệu IPN trước khi thực hiện các bước xử lý, dẫn tới khả năng xảy ra lỗi khi một số trường quan trọng bị thiếu.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R1_FIELDS",
+      "claim": "Thiếu kiểm tra tính đầy đủ của các trường dữ liệu IPN trước khi xử lý",
+      "location": {
+        "start_line": 22,
+        "end_line": 22,
+        "file": "case_06.py"
+      },
+      "evidence_excerpt": "order = orders.get(payload.get(\"orderId\"))",
+      "evidence_reason": "Dòng này truy cập orderId mà chưa xác nhận rằng trường \"orderId\" tồn tại trong payload, có thể dẫn đến lỗi khi orderId bị thiếu hoặc null.",
+      "confidence": "high",
+      "confidence_reason": "Mã hoàn chỉnh được cung cấp và rõ ràng rằng không có bước kiểm tra các trường bắt buộc trước khi truy cập.",
+      "suggested_fix": "Thêm kiểm tra các trường bắt buộc (orderId, partnerCode, amount, resultCode, signature) trước khi thực hiện bất kỳ thao tác nào. Ví dụ: if not all(k in payload for k in [\"orderId\",\"partnerCode\",\"amount\",\"resultCode\",\"signature\"]): return 400, \"missing field\"",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

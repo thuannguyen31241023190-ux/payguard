@@ -1,0 +1,43 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu các bước kiểm tra quan trọng liên quan đến partnerCode và so sánh số tiền thực tế với số tiền đã lưu trong đơn. Điều này có thể dẫn đến việc ghi nhận đơn đã thanh toán mà không xác thực đầy đủ dữ liệu từ MoMo.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R4_PARTNER",
+      "claim": "Thiếu kiểm tra partnerCode trong payload so với cấu hình của website",
+      "location": {
+        "start_line": 20,
+        "end_line": 20,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order = orders.get(payload[\"orderId\"])",
+      "evidence_reason": "Dòng này chỉ lấy đơn theo orderId mà không xác thực partnerCode, dẫn tới khả năng xử lý IPN từ đối tác không hợp lệ",
+      "confidence": "high",
+      "confidence_reason": "Mã chỉ thực hiện truy xuất đơn mà không có bất kỳ kiểm tra partnerCode nào",
+      "suggested_fix": "Thêm kiểm tra: if payload.get(\"partnerCode\") != config.get(\"partnerCode\"): return 400, \"invalid partner\"",
+      "needs_more_context": false
+    },
+    {
+      "id": "F2",
+      "rule": "R5_AMOUNT",
+      "claim": "Thiếu so sánh số tiền trong payload với số tiền đã lưu trong đơn trước khi cập nhật trạng thái",
+      "location": {
+        "start_line": 25,
+        "end_line": 25,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order[\"paid_amount\"] = int(payload[\"amount\"])",
+      "evidence_reason": "Dòng này ghi số tiền mà MoMo báo cáo mà không so sánh với số tiền đã lưu trong đơn, có thể ghi nhận sai khi số tiền không khớp",
+      "confidence": "high",
+      "confidence_reason": "Mã cập nhật paid_amount mà không kiểm tra tính hợp lệ của số tiền",
+      "suggested_fix": "Trước khi cập nhật, kiểm tra: if int(payload[\"amount\"]) != order.get(\"amount\"): return 400, \"amount mismatch\"",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

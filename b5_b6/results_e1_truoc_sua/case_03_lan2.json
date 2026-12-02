@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu kiểm tra đầy đủ các trường dữ liệu trong payload trước khi truy cập, dẫn đến khả năng gây lỗi khi một trường bị thiếu.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R1_FIELDS",
+      "location": {
+        "start_line": 20,
+        "end_line": 20,
+        "file": "case_03.py"
+      },
+      "claim": "Thiếu kiểm tra đầy đủ các trường dữ liệu trong payload trước khi truy cập",
+      "evidence_excerpt": "order = orders.get(payload[\"orderId\"])",
+      "evidence_reason": "Dòng này truy cập trực tiếp payload[\"orderId\"] mà không kiểm tra sự tồn tại của trường, có thể gây KeyError nếu trường bị thiếu.",
+      "confidence": "medium",
+      "confidence_reason": "Mã chỉ kiểm tra KeyError trong hàm build_signature, nhưng không kiểm tra các trường khác trong payload trước khi truy cập.",
+      "suggested_fix": "Thêm kiểm tra sự tồn tại của tất cả các trường cần thiết trong payload trước khi sử dụng, ví dụ: if not all(k in payload for k in SIGN_KEYS + [\"signature\"]): return 400, \"missing field\".",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

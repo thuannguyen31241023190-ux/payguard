@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu bước kiểm tra resultCode trước khi đánh dấu đơn đã thanh toán.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R6_RESULTCODE",
+      "claim": "Thiếu kiểm tra resultCode trong payload trước khi cập nhật trạng thái đơn thành PAID",
+      "evidence_excerpt": "order[\"status\"] = \"PAID\"",
+      "evidence_reason": "Dòng này thực hiện cập nhật trạng thái đơn mà không xác nhận resultCode là 0 hoặc 9000, dẫn tới đánh dấu đơn đã thanh toán ngay cả khi giao dịch thất bại",
+      "confidence": "high",
+      "confidence_reason": "Tất cả luồng xử lý IPN đều nằm trong đoạn mã và rõ ràng không có bước kiểm tra resultCode",
+      "suggested_fix": "Thêm điều kiện kiểm tra resultCode trước khi cập nhật trạng thái, ví dụ: if payload.get(\"resultCode\") in (0, 9000): ...",
+      "needs_more_context": false,
+      "location": {
+        "start_line": 27,
+        "end_line": 27,
+        "file": "case_05.py"
+      }
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

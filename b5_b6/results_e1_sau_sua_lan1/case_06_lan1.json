@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Trong đoạn mã xử lý IPN của MoMo, chỉ có một điểm thiếu bước kiểm tra quan trọng: kiểm tra sự tồn tại của chữ ký trước khi thực hiện xác thực (R2_SIGNATURE).",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R2_SIGNATURE",
+      "location": {
+        "start_line": 14,
+        "end_line": 15,
+        "file": "case_06.py"
+      },
+      "claim": "Không kiểm tra sự tồn tại của chữ ký trước khi thực hiện xác thực.",
+      "evidence_excerpt": "received = payload.get(\"signature\")",
+      "evidence_reason": "Nếu payload không chứa trường \"signature\", biến received sẽ là None và đoạn mã sẽ bỏ qua bước xác thực, cho phép IPN không có chữ ký được chấp nhận.",
+      "confidence": "high",
+      "confidence_reason": "Đoạn mã rõ ràng bỏ qua xác thực khi chữ ký thiếu.",
+      "suggested_fix": "Thêm kiểm tra: if not received: return 400, \"missing signature\" trước khi thực hiện xác thực.",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}
