@@ -58,6 +58,8 @@ Tạo `.env` từ `.env.example`, điền `GROQ_API_KEY` của nhóm ở máy ch
 
 Mở `http://127.0.0.1:8000/`. Để báo cáo mang tên file, chọn file mã nguồn: trang lấy tên và nội dung từ cùng file, khóa ô mã rồi mới phân tích. Để dán thủ công, bấm **Dán đoạn mã không có file**, chọn ngôn ngữ: báo cáo dùng nhãn `snippet.txt`, không gán một tên file chưa kiểm chứng. API là `POST /api/analyze` với JSON `{"file_name":"handler.ts","language":"TypeScript","code":"..."}`; trường `language` có thể bỏ qua để tự nhận diện. Với tên ca B6 Python, server còn đối chiếu nội dung với fixture tương ứng và trả HTTP 400 nếu không khớp. API nhận tên và code do client gửi nên không thể tự chứng minh một file tùy ý trên máy người dùng có tên đó; ràng buộc cùng nguồn được thực hiện ở giao diện chọn file. Nếu chưa có khóa, API báo chưa cấu hình. Mã được gửi tới Groq sau bước che mẫu bí mật; không đưa mã hoặc khóa thật vào dữ liệu thử công khai. Khi AI trích sai, server thử thêm một lần và vẫn chặn nếu phản hồi không hợp lệ; trang giữ kết quả hợp lệ cho cùng nội dung trong phiên đang mở. Xem [đánh giá C5a](docs/c5a-evaluation.md).
 
+Trên Render, đặt `GROQ_API_KEY` trong **Environment Variables** của chính Web Service `payguard`, rồi chọn lưu và triển khai lại. `.env` cục bộ và GitHub Actions Secret chỉ dùng trong môi trường tương ứng; chúng không tự cấu hình dịch vụ Render. Ngày 02/12/2026, sau khi cấu hình Render, API và nút phân tích trên web công khai đã trả báo cáo cho `case_03.py`. Xem [nhật ký kiểm tra C5a](docs/c5a-evaluation.md#kiểm-tra-dịch-vụ-render-ngày-02122026).
+
 ## Thử kết nối Groq
 
 Từ thư mục gốc của repo, tạo môi trường ảo và cài hai thư viện mà script đang dùng:

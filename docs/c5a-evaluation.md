@@ -6,6 +6,12 @@ Nhóm xác nhận các ca B6 còn lại đã đạt và đánh dấu C5a hoàn t
 
 Web công khai `https://payguard-ctok.onrender.com/` và `/docs` trả HTTP 200 ngày 02/12; OpenAPI có trường `language` của API phân tích. Việc trang mở được không chứng minh sáu ca B6 đã chạy thành công trên bản deploy. Các phép thử thật với đoạn mã ngắn JavaScript, TypeScript, Go, Java, C# và PHP chỉ xác nhận luồng đa ngôn ngữ tạo được báo cáo hợp lệ, chưa là bộ chấm độ đúng. Xem [hướng dẫn tích hợp](integration.md).
 
+### Kiểm tra dịch vụ Render ngày 02/12/2026
+
+Nút **Phân tích code** từng báo máy chủ chưa cấu hình khóa Groq. Yêu cầu `POST /api/analyze` trên bản công khai trả HTTP 503 với mã `not_configured`. Nguyên nhân là dịch vụ Render chưa có biến môi trường `GROQ_API_KEY`; `.env` trên máy và GitHub Actions Secret không tự được chuyển sang Render. Đã thêm biến vào mục Environment của dịch vụ `payguard`, lưu và triển khai lại trên commit `dc2fc39`.
+
+Sau triển khai, API công khai phân tích `case_03.py` trả HTTP 200, `language=Python`, `findings=[]`. Trên giao diện, chọn cùng file rồi bấm **Phân tích code** hiển thị báo cáo phân tích tĩnh, không còn thông báo thiếu khóa. Một đoạn Python rất ngắn trong phép thử riêng trả HTTP 502 `invalid_response`: khóa đã được nhận nhưng phản hồi AI không qua kiểm tra hợp đồng B4. Hai phép thử này xác nhận đường chạy đã hoạt động; chúng không thay thế việc chấm đủ sáu ca B6 hoặc đo độ đúng trên dự án người dùng.
+
 ## Nhật ký thử cũ 01–02/12/2026
 
 ## Cập nhật 02/12/2026
