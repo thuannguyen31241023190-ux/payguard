@@ -1,0 +1,41 @@
+[
+  {
+    "analysis_type": "static_code_review",
+    "summary": "Đoạn mã xử lý IPN thiếu bước xác minh chữ ký HMAC-SHA256, dẫn tới khả năng chấp nhận dữ liệu giả mạo và cập nhật trạng thái đơn thành “PAID” mà không kiểm tra tính hợp lệ của thông báo.",
+    "findings": [
+      {
+        "id": "F1",
+        "rule": "R2_SIGNATURE",
+        "location": {
+          "start_line": 22,
+          "end_line": 22,
+          "file": "case_01.py"
+        },
+        "claim": "Cập nhật trạng thái đơn thành PAID mà không xác minh chữ ký HMAC-SHA256 của IPN.",
+        "evidence_excerpt": "order[\"status\"] = \"PAID\"",
+        "evidence_reason": "Dòng này thực hiện cập nhật trạng thái đơn ngay sau khi kiểm tra resultCode, nhưng không có bất kỳ bước nào xác thực chữ ký của payload. Nếu attacker gửi payload giả, đơn sẽ được đánh dấu đã thanh toán mà không được xác minh tính hợp lệ.",
+        "confidence": "high",
+        "confidence_reason": "Mã rõ ràng không gọi hàm xác minh chữ ký và không có điều kiện kiểm tra chữ ký trước khi cập nhật trạng thái.",
+        "suggested_fix": "Thêm bước xác minh chữ ký HMAC-SHA256 trước khi cập nhật trạng thái đơn, ví dụ: \n```\nexpected_sig = build_signature(payload, config['access_key'], config['secret_key'])\nif not hmac.compare_digest(expected_sig, payload.get('signature', '')):\n    return 400, 'invalid signature'\n```\nSau đó mới thực hiện cập nhật trạng thái.",
+        "needs_more_context": false
+      }
+    ],
+    "limitations": [
+      "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+    ],
+    "source": "cli",
+    "language": "Python",
+    "project_file": "case_01.py"
+  },
+  {
+    "analysis_type": "static_code_review",
+    "summary": "Không thấy dấu hiệu thiếu kiểm tra theo R1–R6 trong phạm vi đoạn mã",
+    "findings": [],
+    "limitations": [
+      "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+    ],
+    "source": "cli",
+    "language": "Python",
+    "project_file": "case_03.py"
+  }
+]

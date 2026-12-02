@@ -4,3 +4,5 @@ Ngôn ngữ: {language}
 <<<CODE
 {numbered_code}
 CODE>>>
+
+Trả về đúng một đối tượng JSON gồm analysis_type, summary, findings, limitations.

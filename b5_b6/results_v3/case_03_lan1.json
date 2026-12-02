@@ -1,0 +1,1 @@
+{"analysis_type":"static_code_review","summary":"Không thấy dấu hiệu thiếu kiểm tra theo R1–R6 trong phạm vi đoạn mã","findings":[],"limitations":["Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."]}

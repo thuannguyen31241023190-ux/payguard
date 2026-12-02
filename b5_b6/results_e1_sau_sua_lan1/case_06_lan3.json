@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN có thiếu kiểm tra tính đầy đủ của các trường dữ liệu IPN trước khi thực hiện các bước xử lý, dẫn tới khả năng lỗi khi một số trường quan trọng bị thiếu.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R1_FIELDS",
+      "claim": "Thiếu kiểm tra tính đầy đủ của các trường dữ liệu IPN trước khi xử lý",
+      "confidence": "high",
+      "confidence_reason": "Mã chỉ kiểm tra signature, orderId, partnerCode, amount, resultCode nhưng không xác nhận sự tồn tại của các trường bắt buộc khác như orderId, amount, resultCode trước khi dùng, dẫn tới KeyError hoặc hành vi không mong muốn.",
+      "evidence_excerpt": "order = orders.get(payload.get(\"orderId\"))",
+      "evidence_reason": "Dòng này truy cập orderId mà chưa kiểm tra sự tồn tại của trường, có thể gây lỗi khi orderId bị thiếu.",
+      "location": {
+        "start_line": 22,
+        "end_line": 22,
+        "file": "case_06.py"
+      },
+      "suggested_fix": "Thêm kiểm tra sự tồn tại của các trường bắt buộc (orderId, amount, resultCode, partnerCode, signature) trước khi thực hiện các bước xử lý, ví dụ: if not all(k in payload for k in ['orderId','amount','resultCode','partnerCode','signature']): return 400, 'missing field'.",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

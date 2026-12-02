@@ -1,0 +1,43 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu các bước kiểm tra quan trọng liên quan đến partnerCode và so sánh số tiền thực tế với số tiền đã lưu trong đơn. Các kiểm tra này không được thực hiện trong luồng xử lý, dẫn đến khả năng ghi đơn đã thanh toán sai.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R4_PARTNER",
+      "claim": "Thiếu kiểm tra partnerCode trong IPN",
+      "location": {
+        "start_line": 20,
+        "end_line": 20,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order = orders.get(payload[\"orderId\"])",
+      "evidence_reason": "Dòng này chỉ lấy đơn theo orderId mà không so sánh partnerCode trong payload với cấu hình của website, do đó có thể chấp nhận IPN từ đối tác không hợp lệ.",
+      "confidence": "high",
+      "confidence_reason": "Luồng xử lý IPN hoàn chỉnh được hiển thị trong đoạn mã và không có bước nào kiểm tra partnerCode.",
+      "suggested_fix": "Thêm kiểm tra: if payload[\"partnerCode\"] != config[\"partnerCode\"]: return 400, \"invalid partner\"",
+      "needs_more_context": false
+    },
+    {
+      "id": "F2",
+      "rule": "R5_AMOUNT",
+      "claim": "Thiếu so sánh số tiền trong IPN với số tiền đã lưu trong đơn",
+      "location": {
+        "start_line": 25,
+        "end_line": 25,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order[\"paid_amount\"] = int(payload[\"amount\"])",
+      "evidence_reason": "Dòng này ghi số tiền thanh toán mà không so sánh với số tiền đã lưu trong đơn, có thể ghi đơn đã thanh toán sai khi số tiền khác nhau.",
+      "confidence": "high",
+      "confidence_reason": "Luồng xử lý IPN hoàn chỉnh được hiển thị trong đoạn mã và không có bước nào so sánh amount.",
+      "suggested_fix": "Trước khi ghi paid_amount, kiểm tra: if int(payload[\"amount\"]) != order[\"amount\"]: return 400, \"amount mismatch\"",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

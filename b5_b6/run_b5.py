@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 MODEL = "openai/gpt-oss-20b"
 RULES = {"R1_FIELDS", "R2_SIGNATURE", "R3_ORDER", "R4_PARTNER", "R5_AMOUNT", "R6_RESULTCODE", "OTHER"}
 FORBIDDEN = re.compile(r"đã xác nhận|đã vá|đã kiểm chứng|an toàn tuyệt đối", re.I)
-SECRET = re.compile(r'''(?i)((?:secret|access|private)_?key|client_?secret|api_?key|access_?token|token|password)(\s*(?::=|[:=])\s*)(["'`])[^"'`]{6,}\3''')
+SECRET = re.compile(r'''(?i)((?:secret|access|private)_?key|client_?secret|api_?key|access_?token|token|password)(\s*(?::=|[:=])\s*)(["'`])[^"'`\s]{6,}\3''')
 BEARER = re.compile(r"(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]{8,}")
 GROQ_KEY = re.compile(r"\bgsk_[A-Za-z0-9_-]{12,}\b")
 LIMIT = "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
@@ -108,12 +108,15 @@ def grade(case_id: str, data, warnings, key):
     return passed, note
 
 
-def call_groq(client, system, user, schema):
+def call_groq(client, system, user, schema, mode="strict"):
+    if mode != "strict":  # json_object: Groq chi bao dam JSON hop le; check_report kiem tra cau truc
+        system = system + "\n\nSCHEMA JSON BẮT BUỘC:\n" + json.dumps(schema, ensure_ascii=False)
     t0 = time.time()
     resp = client.chat.completions.create(
         model=MODEL,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        response_format={"type": "json_schema", "json_schema": {"name": "payguard_static_review", "strict": True, "schema": schema}},
+        response_format=({"type": "json_schema", "json_schema": {"name": "payguard_static_review", "strict": True, "schema": schema}}
+                         if mode == "strict" else {"type": "json_object"}),
         max_tokens=4000,
         temperature=0,
         extra_body={"reasoning_effort": "low"},
@@ -127,6 +130,8 @@ def main():
     ap.add_argument("--runs", type=int, default=3, help="số lần chạy mỗi ca (mặc định 3)")
     ap.add_argument("--cases", nargs="*", help="chỉ chạy một số ca, ví dụ case_01 case_04")
     ap.add_argument("--mock", help="thư mục chứa phản hồi giả để tự kiểm tra script, không gọi Groq")
+    ap.add_argument("--regrade", help="chấm lại các phản hồi đã lưu trong thư mục này, không gọi Groq")
+    ap.add_argument("--mode", choices=["strict", "json_object"], default="strict", help="json_object: Groq chỉ bảo đảm JSON hợp lệ")
     args = ap.parse_args()
 
     system = (HERE / "prompt_system.txt").read_text(encoding="utf-8")
@@ -137,7 +142,7 @@ def main():
     out.mkdir(exist_ok=True)
 
     client = None
-    if not args.mock:
+    if not args.mock and not args.regrade:
         from dotenv import load_dotenv
         from groq import Groq
         load_dotenv(HERE.parent / ".env")
@@ -150,21 +155,25 @@ def main():
     rows = []
     for cid in cases:
         code = (HERE / "cases" / f"{cid}.py").read_text(encoding="utf-8")
-        user = template.format(file=f"{cid}.py", language="Python", numbered_code=number_lines(mask_secrets(code)))
+        sent_code = mask_secrets(code)
+        user = template.format(file=f"{cid}.py", language="Python", numbered_code=number_lines(sent_code))
         for n in range(1, args.runs + 1):
             rec = {"ca": cid, "lan": n}
             try:
-                if args.mock:
+                if args.regrade:
+                    raw, finish, usage, sec = (Path(args.regrade) / f"{cid}_lan{n}.json").read_text(encoding="utf-8"), "stop", None, 0.0
+                elif args.mock:
                     raw, finish, usage, sec = (Path(args.mock) / f"{cid}.json").read_text(encoding="utf-8"), "stop", None, 0.0
                 else:
-                    raw, finish, usage, sec = call_groq(client, system, user, schema)
-                (out / f"{cid}_lan{n}.json").write_text(raw or "", encoding="utf-8")
+                    raw, finish, usage, sec = call_groq(client, system, user, schema, args.mode)
+                if not args.regrade:
+                    (out / f"{cid}_lan{n}.json").write_text(raw or "", encoding="utf-8")
                 rec["giay"] = round(sec, 1)
                 rec["token"] = f"{usage.prompt_tokens}/{usage.completion_tokens}" if usage else "-"
                 if finish == "length":
                     raise ValueError("Phản hồi bị cắt (hết max_completion_tokens)")
                 data = json.loads(raw)
-                errs, warns = check_report(data, code)
+                errs, warns = check_report(data, sent_code)
                 if errs:
                     raise ValueError("; ".join(errs))
                 passed, note = grade(cid, data, warns, answers[cid])
@@ -172,10 +181,14 @@ def main():
                 rec.update(cau_truc="Đạt", dat="ĐẠT" if passed else "CHƯA ĐẠT", ghi_chu=note + (f" | Cảnh báo: {'; '.join(bad)}" if bad else ""),
                            nhan_dinh=", ".join(f"{f['rule']}({f['confidence']}, dòng {f['location']['start_line']}-{f['location']['end_line']})" for f in data["findings"]) or "[]")
             except Exception as ex:  # 429, JSON loi, cat ngang...
-                rec.update(cau_truc="Lỗi", dat="CHƯA ĐẠT", ghi_chu=f"{type(ex).__name__}: {ex}"[:300], nhan_dinh="-")
+                body = getattr(ex, "body", None)
+                if body is not None:
+                    (out / f"{cid}_lan{n}_loi.json").write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+                msg = (body.get("error", {}).get("message") if isinstance(body, dict) else None) or str(ex)
+                rec.update(cau_truc="Lỗi", dat="CHƯA ĐẠT", ghi_chu=f"{type(ex).__name__}: {msg}"[:300], nhan_dinh="-")
             rows.append(rec)
             print(f"{cid} lần {n}: {rec['dat']} – {rec['ghi_chu'][:120]}", flush=True)
-            if not args.mock:
+            if not args.mock and not args.regrade:
                 time.sleep(3)  # giam nguy co cham gioi han luot goi
 
     total = len(rows); ok = sum(r["dat"] == "ĐẠT" for r in rows)
@@ -185,7 +198,7 @@ def main():
           "| Ca | Lần | Cấu trúc JSON | Kết quả | Nhận định AI | Ghi chú | Giây | Token vào/ra |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['ca']} | {r['lan']} | {r['cau_truc']} | {r['dat']} | {r['nhan_dinh']} | {r['ghi_chu'].replace('|', '/')} | {r.get('giay', '-')} | {r.get('token', '-')} |")
-    (out / "ket_qua.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / ("ket_qua_cham_lai.md" if args.regrade else "ket_qua.md")).write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"\nĐạt {ok}/{total} lượt. Bảng kết quả: {out / 'ket_qua.md'}")
 
 

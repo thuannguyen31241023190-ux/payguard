@@ -1,0 +1,27 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN thiếu bước xác minh chữ ký HMAC-SHA256, dẫn tới khả năng chấp nhận dữ liệu giả mạo.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R2_SIGNATURE",
+      "claim": "Thiếu xác minh chữ ký HMAC-SHA256 trong luồng xử lý IPN",
+      "location": {
+        "start_line": 21,
+        "end_line": 23,
+        "file": "case_01.py"
+      },
+      "evidence_excerpt": "order[\"status\"] = \"PAID\"",
+      "evidence_reason": "Dòng này cập nhật trạng thái đơn mà không có bất kỳ bước kiểm tra chữ ký nào trước đó. Hàm build_signature được định nghĩa nhưng không được gọi trong handle_ipn, do đó IPN có thể được chấp nhận mà không xác thực tính hợp lệ của dữ liệu.",
+      "confidence": "medium",
+      "confidence_reason": "Mã không chứa lời gọi hàm xác minh chữ ký; có thể có hàm bên ngoài nhưng không được cung cấp trong đoạn mã. Do đó không thể chắc chắn rằng chữ ký được kiểm tra, nên đánh giá mức độ trung bình.",
+      "suggested_fix": "Thêm bước xác minh chữ ký trước khi cập nhật trạng thái đơn, ví dụ: \n```\nraw = \"accessKey={}&\".format(config['access_key']) + \"&\".join(f\"{k}={payload[k]}\" for k in SIGN_KEYS)\nexpected_sig = hmac.new(config['secret_key'].encode(), raw.encode(), hashlib.sha256).hexdigest()\nif not hmac.compare_digest(expected_sig, payload.get('signature', '')):\n    return 400, \"invalid signature\"\n```\n",
+      "needs_more_context": true
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}

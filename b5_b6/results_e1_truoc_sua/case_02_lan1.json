@@ -1,0 +1,43 @@
+{
+  "analysis_type": "static_code_review",
+  "summary": "Đoạn mã xử lý IPN của MoMo thiếu các bước kiểm tra quan trọng liên quan đến đối tác (partnerCode) và số tiền (amount) so với đơn đã lưu. Điều này có thể dẫn đến việc ghi nhận đơn đã thanh toán mà không xác thực đầy đủ dữ liệu.",
+  "findings": [
+    {
+      "id": "F1",
+      "rule": "R4_PARTNER",
+      "claim": "Thiếu kiểm tra partnerCode trong IPN so với cấu hình của website",
+      "location": {
+        "start_line": 24,
+        "end_line": 24,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order[\"status\"] = \"PAID\"",
+      "evidence_reason": "Dòng này cập nhật trạng thái đơn mà không có bất kỳ kiểm tra nào về partnerCode, do đó có thể ghi nhận đơn từ nguồn không hợp lệ.",
+      "confidence": "high",
+      "confidence_reason": "Mã chỉ thực hiện xác thực chữ ký và kết quả, không có bước so sánh partnerCode.",
+      "suggested_fix": "Thêm kiểm tra: if payload.get(\"partnerCode\") != config.get(\"partner_code\"): return 400, \"invalid partner\" trước khi cập nhật trạng thái đơn.",
+      "needs_more_context": false
+    },
+    {
+      "id": "F2",
+      "rule": "R5_AMOUNT",
+      "claim": "Thiếu kiểm tra số tiền trong IPN so với số tiền đã lưu trong đơn",
+      "location": {
+        "start_line": 25,
+        "end_line": 25,
+        "file": "case_02.py"
+      },
+      "evidence_excerpt": "order[\"paid_amount\"] = int(payload[\"amount\"])",
+      "evidence_reason": "Dòng này ghi nhận số tiền thanh toán mà không so sánh với số tiền đã lưu trong đơn, có thể ghi nhận sai số tiền.",
+      "confidence": "high",
+      "confidence_reason": "Mã không thực hiện bất kỳ so sánh nào giữa amount trong payload và amount trong order.",
+      "suggested_fix": "Thêm kiểm tra: if int(payload[\"amount\"]) != order.get(\"amount\"): return 400, \"amount mismatch\" trước khi ghi nhận paid_amount.",
+      "needs_more_context": false
+    }
+  ],
+  "limitations": [
+    "Chỉ phân tích tĩnh đoạn mã được cung cấp; chưa chạy thử chương trình."
+  ],
+  "source": "e1",
+  "language": "Python"
+}
