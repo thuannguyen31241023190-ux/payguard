@@ -34,6 +34,10 @@
     .badge { display: inline-block; border-radius: 6px; padding: 3px 8px; font-size: .88rem; font-weight: 700; }
     .badge.bad { background: #fdeaea; color: #992d2d; }
     .badge.good { background: #e8f6ee; color: #176445; }
+    .badge.warn { background: #fff3e0; color: #8a4b0a; }
+    details.rules { margin: 14px 0; }
+    details.rules summary { cursor: pointer; font-weight: 700; color: #154f84; }
+    details.rules dl { grid-template-columns: 140px 1fr; }
     dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin-bottom: 0; }
     dt { color: #536174; }
     dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
@@ -52,7 +56,7 @@
 <body>
 <main>
   <h1>PayGuard</h1>
-  <p class="lead muted">Rà soát mã xử lý thông báo thanh toán IPN trong dự án của bạn. Có thể chọn file mã nguồn từ nhiều ngôn ngữ hoặc dùng CLI trong repository. Cửa hàng Mây bên dưới chỉ là minh họa; không có giao dịch MoMo thật.</p>
+  <p class="lead muted">PayGuard giúp đội phát triển rà soát mã xử lý IPN trước khi vận hành. IPN là thông báo MoMo gửi về máy chủ của website để báo kết quả thanh toán; nếu mã xử lý thông báo này thiếu bước kiểm tra, đơn có thể bị ghi là đã thanh toán sai. Bạn có thể dùng mã mẫu, chọn file mã nguồn (nhiều ngôn ngữ) hoặc dán đoạn mã; đội phát triển cũng có thể chạy công cụ dòng lệnh (CLI) ngay trong kho mã của dự án. Cửa hàng Mây bên dưới chỉ là minh họa; không có giao dịch MoMo thật.</p>
 
   <section class="panel" aria-labelledby="evidence-title">
     <h2 id="evidence-title">Hai nguồn bằng chứng riêng</h2>
@@ -60,7 +64,7 @@
       <div class="card"><h3>Nhận định AI · phân tích tĩnh</h3><p>AI đọc mã nguồn bạn cung cấp, không chạy mã đó. Kết quả là nhận định cần đối chiếu với mã nguồn.</p><a href="#analysis-title">Đến phần phân tích AI</a></div>
       <div class="card"><h3>Cửa hàng Mây · kiểm thử động</h3><p>Máy chủ chạy tình huống IPN mô phỏng trên hai hàm của nhóm và lưu trạng thái hai đơn để đối chiếu.</p><a href="#run-title">Đến phần chạy thử</a></div>
     </div>
-    <p class="small muted">Có thể tích hợp CLI vào repository của bạn; kết quả AI không được xem là kết quả chạy chương trình. <a href="https://github.com/thuannguyen31241023190-ux/payguard/actions/runs/46766441439">Lần CI kiểm thử fixture nội bộ</a> chỉ xác nhận luồng phân tích của nhóm, không kiểm thử dự án người dùng. Repo hiện công khai.</p>
+    <p class="small muted">Kết quả AI không được xem là kết quả chạy chương trình. Nhóm đã chạy CLI tự động trên GitHub Actions (CI) với bộ mã thử nội bộ của nhóm: <a href="https://github.com/thuannguyen31241023190-ux/payguard/actions/runs/46766441439">xem lần chạy CI</a>. Lần chạy đó chỉ xác nhận luồng phân tích hoạt động, không kiểm thử dự án của người dùng. Kho mã của nhóm đang để công khai trên GitHub.</p>
   </section>
 
   <section class="panel" aria-labelledby="method-title">
@@ -69,7 +73,7 @@
       <li>Máy chủ tạo hai đơn riêng biệt, cùng giá 100.000 đ và trạng thái <strong>chờ thanh toán</strong>.</li>
       <li>Máy chủ tạo IPN theo tình huống đã chọn rồi đưa cho hai hàm xử lý trong <code>app/ipn_demo.py</code>.</li>
       <li>Mỗi hàm quyết định chấp nhận hay từ chối. Chỉ đơn có IPN được chấp nhận mới chuyển sang <strong>đã thanh toán</strong>.</li>
-      <li>Trang đối chiếu kết quả với điều kiện an toàn, hiển thị dữ liệu đầu vào, mã nguồn đã chạy và liên kết tới trạng thái lưu trong SQLite.</li>
+      <li>Trang đối chiếu kết quả với điều kiện an toàn, hiển thị dữ liệu đầu vào, mã nguồn đã chạy và liên kết tới trạng thái đơn đã lưu trong cơ sở dữ liệu (SQLite) của máy chủ.</li>
     </ol>
     <p class="small muted">Đây là kiểm thử động với mã mô phỏng của nhóm. Khu vực AI bên dưới chỉ phân tích tĩnh mã được dán vào.</p>
   </section>
@@ -77,7 +81,9 @@
   <section class="panel" aria-labelledby="analysis-title">
     <h2 id="analysis-title">Nhận định AI trên mã nguồn của bạn</h2>
     <p>Chỉ dán mã xử lý IPN mà bạn có quyền chia sẻ. Máy chủ che các mẫu khóa nhận diện được rồi gửi nội dung tới Groq. Mã dán vào không được thực thi.</p>
-    <label for="source-file">Chọn file mã nguồn để phân tích</label><input id="source-file" type="file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.kt,.kts,.go,.php,.cs,.rb,.rs,.swift,.dart,.ex,.exs,.c,.h,.cpp,.cc,.hpp,.scala,.fs,text/plain">
+    <label for="sample-select">Chưa có mã? Chọn một mã mẫu rồi bấm Phân tích code</label>
+    <select id="sample-select"><option value="">Chọn mã mẫu…</option><option value="case_01">Mẫu 1 · thiếu xác minh chữ ký</option><option value="case_02">Mẫu 2 · thiếu đối chiếu số tiền và mã đối tác</option><option value="case_03">Mẫu 3 · đã kiểm tra đủ (xem AI có báo nhầm không)</option></select>
+    <label for="source-file">Hoặc chọn file mã nguồn của bạn để phân tích</label><input id="source-file" type="file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.kt,.kts,.go,.php,.cs,.rb,.rs,.swift,.dart,.ex,.exs,.c,.h,.cpp,.cc,.hpp,.scala,.fs,text/plain">
     <button id="paste-mode" type="button">Dán đoạn mã không có file</button>
     <label for="file-name">Nguồn mã</label><input id="file-name" value="snippet.txt" readonly>
     <label for="source-language">Ngôn ngữ đoạn mã dán (file được tự nhận diện theo đuôi)</label>
@@ -89,6 +95,17 @@
     <div id="analysis-report" hidden>
       <p><strong>Phân tích tĩnh:</strong> <span id="analysis-summary"></span></p>
       <div id="analysis-findings"></div>
+      <details class="rules"><summary>Các mã R1–R6 nghĩa là gì?</summary>
+        <dl>
+          <dt>R1_FIELDS</dt><dd>Dùng dữ liệu IPN mà không kiểm tra các trường cần thiết có mặt và đúng kiểu.</dd>
+          <dt>R2_SIGNATURE</dt><dd>Không xác minh chữ ký HMAC-SHA256 của IPN, hoặc có đường đi bỏ qua bước xác minh (ví dụ khi chữ ký thiếu hay rỗng).</dd>
+          <dt>R3_ORDER</dt><dd>Không tìm đúng đơn đã lưu theo orderId, hoặc cập nhật đơn chỉ dựa vào IPN.</dd>
+          <dt>R4_PARTNER</dt><dd>Không so mã đối tác (partnerCode) trong IPN với cấu hình của website.</dd>
+          <dt>R5_AMOUNT</dt><dd>Không so số tiền trong IPN với số tiền của đúng đơn đã lưu trước khi đổi trạng thái.</dd>
+          <dt>R6_RESULTCODE</dt><dd>Đánh dấu đơn đã thanh toán mà không kiểm tra resultCode; chỉ 0, hoặc 9000 với thanh toán một bước, là thành công.</dd>
+          <dt>OTHER</dt><dd>Vấn đề khác ngoài sáu quy tắc trên.</dd>
+        </dl>
+      </details>
       <h3>Giới hạn</h3><ul id="analysis-limitations"></ul>
       <p class="small muted">Nhận định AI cần người phát triển kiểm tra. Kết quả này không chứng minh code đã chạy, lỗi đã được xác nhận hoặc bản sửa đã được kiểm chứng.</p>
     </div>
@@ -155,9 +172,30 @@
   const codeInput = document.getElementById('code-input');
   const fileNameInput = document.getElementById('file-name');
   const languageInput = document.getElementById('source-language');
+  const sampleSelect = document.getElementById('sample-select');
+  sampleSelect.addEventListener('change', async () => {
+    const name = sampleSelect.value;
+    if (!name) return;
+    const status = document.getElementById('analysis-message');
+    try {
+      const response = await fetch(`/api/samples/${encodeURIComponent(name)}`);
+      if (!response.ok) throw new Error();
+      const sample = await response.json();
+      document.getElementById('source-file').value = '';
+      fileNameInput.value = sample.file_name;
+      languageInput.value = '';
+      languageInput.disabled = true;
+      codeInput.value = sample.code;
+      codeInput.readOnly = true;
+      status.textContent = `Đã nạp ${sample.file_name}. Bấm Phân tích code để xem nhận định AI.`;
+    } catch {
+      status.textContent = 'Không tải được mã mẫu; hãy thử lại hoặc dán đoạn mã của bạn.';
+    }
+  });
   document.getElementById('source-file').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     if (!file) return;
+    sampleSelect.value = '';
     fileNameInput.value = file.name;
     languageInput.value = '';
     languageInput.disabled = true;
@@ -167,6 +205,7 @@
   });
   document.getElementById('paste-mode').addEventListener('click', () => {
     document.getElementById('source-file').value = '';
+    sampleSelect.value = '';
     fileNameInput.value = 'snippet.txt';
     languageInput.disabled = false;
     codeInput.value = '';
@@ -242,6 +281,8 @@
   const message = document.getElementById('message');
   const button = document.getElementById('run');
   const money = value => `${value.toLocaleString('vi-VN')} đ`;
+  const statusNames = {PENDING: 'Chờ thanh toán (PENDING)', PAID: 'Đã thanh toán (PAID)'};
+  const statusName = value => statusNames[value] || value;
   scenario.addEventListener('change', () => { document.getElementById('case-preview').textContent = preview[scenario.value]; });
   document.getElementById('case-preview').textContent = preview[scenario.value];
 
@@ -282,8 +323,8 @@
     const verdict = document.getElementById('verdict');
     verdict.className = `banner${fixedPass ? ' ok' : ''}`;
     verdict.textContent = badInput
-      ? `Bản lỗi: ${flawedPass ? 'đạt' : 'không đạt'} · Bản đã sửa: ${fixedPass ? 'đạt' : 'không đạt'}. IPN không hợp lệ ${flawed.accepted ? 'vẫn được bản lỗi chấp nhận' : 'đã bị bản lỗi từ chối'}.`
-      : `Bản lỗi: ${flawedPass ? 'đạt' : 'không đạt'} · Bản đã sửa: ${fixedPass ? 'đạt' : 'không đạt'}. IPN hợp lệ cần được chấp nhận.`;
+      ? `Bản đã sửa: ${fixedPass ? 'đạt, đã từ chối IPN không hợp lệ' : 'không đạt'}. Bản lỗi cố ý: ${flawed.accepted ? 'bị lừa chấp nhận IPN không hợp lệ, đúng như minh họa' : 'cũng từ chối IPN này'}.`
+      : `Bản đã sửa: ${fixedPass ? 'đạt' : 'không đạt'} · Bản lỗi cố ý: ${flawedPass ? 'đạt' : 'không đạt'}. IPN hợp lệ cần được chấp nhận.`;
     document.getElementById('why').textContent = data.test_case.check;
     document.getElementById('input-change').textContent = data.test_case.change;
 
@@ -294,7 +335,7 @@
       input.replaceChildren();
       addPair(input, 'Mã đơn lưu', result.order_id);
       addPair(input, 'Mã đơn trong IPN', result.sent_order_id);
-      addPair(input, 'Trạng thái đầu', 'Chờ thanh toán');
+      addPair(input, 'Trạng thái đầu', statusName('PENDING'));
       addPair(input, 'Số tiền đơn lưu', money(data.stored_amount));
       addPair(input, 'Số tiền IPN', money(data.sent_amount));
       addPair(input, 'resultCode IPN', '0 (mô phỏng thành công)');
@@ -303,11 +344,12 @@
       output.replaceChildren();
       addPair(output, 'Quyết định của hàm', reasons[result.reason] || result.reason);
       addPair(output, 'Chấp nhận IPN', result.accepted ? 'Có' : 'Không');
-      addPair(output, 'Trước → sau', `${result.before} → ${result.after}`);
-      addPair(output, 'Mong đợi', expectedStatus);
+      addPair(output, 'Trước → sau', `${statusName(result.before)} → ${statusName(result.after)}`);
+      addPair(output, 'Mong đợi', statusName(expectedStatus));
       const badge = document.getElementById(`${variant}-badge`);
-      badge.className = `badge ${passed ? 'good' : 'bad'}`;
-      badge.textContent = passed ? 'Đạt' : 'Không đạt';
+      const fooledAsDesigned = variant === 'flawed' && badInput && result.accepted;
+      badge.className = `badge ${fooledAsDesigned ? 'warn' : passed ? 'good' : 'bad'}`;
+      badge.textContent = fooledAsDesigned ? 'Bị lừa · đúng dự kiến' : passed ? 'Đạt' : 'Không đạt';
     }
     const links = document.getElementById('evidence-links');
     links.replaceChildren(document.createTextNode('Đối chiếu dữ liệu đã lưu: '));

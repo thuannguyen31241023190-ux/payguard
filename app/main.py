@@ -26,6 +26,8 @@ PRODUCT_NAME = "Sổ tay mẫu"
 PRODUCT_PRICE = 100_000
 PARTNER_CODE = "PAYGUARD_DEMO"
 PAGE_PATH = Path(__file__).with_name("demo_page.html")
+SAMPLE_DIR = Path(__file__).resolve().parents[1] / "b5_b6" / "cases"
+SAMPLE_NAMES = ("case_01", "case_02", "case_03")  # danh sach co dinh, khong nhan ten file tu nguoi dung
 
 SCENARIOS = {
     "missing_signature": {
@@ -267,6 +269,13 @@ def read_demo_source(scenario: str):
         "flawed": _source(process_ipn_flawed, 'if type(ipn.get("resultCode")) is int'),
         "fixed": _source(process_ipn_fixed, case["fixed_marker"]),
     }
+
+
+@app.get("/api/samples/{name}")
+def read_sample(name: str):
+    if name not in SAMPLE_NAMES:
+        raise HTTPException(status_code=404, detail="Không có mã mẫu này")
+    return {"file_name": f"{name}.py", "code": (SAMPLE_DIR / f"{name}.py").read_text(encoding="utf-8")}
 
 
 @app.get("/", response_class=HTMLResponse)

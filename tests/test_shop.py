@@ -7,6 +7,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 class ShopTests(unittest.TestCase):
     @classmethod
@@ -46,6 +48,17 @@ class ShopTests(unittest.TestCase):
         self.assertIn('value="missing_signature"', response.text)
         self.assertIn('value="wrong_signature_digest"', response.text)
         self.assertIn('value="order_id_mismatch"', response.text)
+        self.assertIn('id="sample-select"', response.text)
+        self.assertIn("Các mã R1–R6 nghĩa là gì?", response.text)
+        self.assertIn("github.com/thuannguyen31241023190-ux/payguard/actions/runs/", response.text)
+
+    def test_sample_endpoint_serves_only_fixed_cases(self):
+        response = self.client.get("/api/samples/case_01")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["file_name"], "case_01.py")
+        self.assertEqual(response.json()["code"], (ROOT / "b5_b6" / "cases" / "case_01.py").read_text(encoding="utf-8"))
+        self.assertEqual(self.client.get("/api/samples/case_04").status_code, 404)
+        self.assertEqual(self.client.get("/api/samples/..%2Fmain").status_code, 404)
 
     def test_source_endpoint_matches_running_handlers(self):
         for scenario, expected_check in (
