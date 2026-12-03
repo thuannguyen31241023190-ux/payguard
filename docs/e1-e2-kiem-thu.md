@@ -135,7 +135,7 @@ Bản thử: web công khai sau khi deploy giao diện mới và sau khi Thuận
 
 Giao diện đổi sau E1/E2 chỉ ở chữ hiển thị và ô mã mẫu; logic shop và lõi AI không đổi nên kết quả E1 vẫn áp dụng.
 
-| Bước | Máy tính (khung rộng) | Giả lập điện thoại 375×812 |
+| Bước | Máy tính | Điện thoại |
 |---|---|---|
 | 1 | Đạt: máy chủ đang chạy, trang hiện ngay | Đạt, có chờ: máy chủ đang ngủ, lần mở đầu hiện trang "Application loading" của Render (HTTP 503), khoảng 20 giây sau tự vào trang PayGuard |
 | 2 | Đạt: đoạn giới thiệu mới giải thích IPN và CLI | Đạt; không tràn ngang (375 px) |
