@@ -84,7 +84,7 @@ PayGuard: case_03.py: 0 phát hiện; chỉ phân tích tĩnh, chưa chạy th�
 | # | Mô tả lỗi | Cách tái hiện | Mức độ | Tình trạng |
 |---|---|---|---|---|
 | 1 | Lõi trả `invalid_response` dù nhận định của AI đúng: 2/3 lượt case_01 ở E1.2, lần chạy CLI và 4/6 ca trên web (E1.3). Nguyên nhân: (a) khi Groq báo lỗi schema ở lần đầu, `_request_review` thử lại ở chế độ `json_object` nhưng không đưa schema vào prompt, nên AI tự đặt tên trường; (b) chỉ cần AI viết lệch câu giới hạn "chưa chạy thử" là cả báo cáo bị từ chối. | Bảng E1.2 trước sửa, E1.3 | Chặn demo | **Đã sửa** trong `app/analyzer.py`: lần thử lại gửi kèm schema; chương trình tự thêm câu giới hạn phân tích tĩnh nếu AI bỏ sót. Thêm 2 test (30/30 đạt). Sau sửa: 16/18, 0 lỗi cấu trúc. Đã deploy: web đúng 6/6 ca (E1.3) |
-| 2 | CLI dừng ở file lỗi đầu tiên, các file sau không được quét | Lệnh CLI ở E1.4 trước sửa | Nên sửa | Chưa sửa cách xử lý lỗi; sau khi sửa lõi, lần chạy E1.4 không gặp lỗi nên quét đủ hai file |
+| 2 | CLI dừng ở file lỗi đầu tiên, các file sau không được quét | Lệnh CLI ở E1.4 trước sửa | Nên sửa | **Thuận đã sửa** (commit `259b42e`): khi một file lỗi, CLI vẫn ghi lỗi đó vào báo cáo và quét tiếp các file còn lại |
 | 3 | AI đôi khi gán nhầm R1 hoặc chỉ sai dòng (sau sửa: case_03 1/3 báo nhầm R1, case_06 1/3 chỉ dòng 30; trên web case_06 có thêm R1 thừa) | Bảng E1.2 | Ghi nhận | Nêu trung thực trên slide |
 | 4 | Câu "Cửa hàng Mây bên dưới vẫn dùng được." dính liền sau thông báo lỗi | E1.3 | Nên sửa | **Đã sửa** trong `app/demo_page.html`: thêm dấu chấm khi thông báo lỗi chưa có dấu kết câu |
 | 5 | Sáu chỗ giám khảo dễ khựng lại trên trang (mục 1–6 ở E2) | E2 | Nên sửa | **Đã sửa** ngày 03/12, xem phần "Đã sửa sau E2"; cần kiểm tra lại trên web sau khi deploy |
@@ -128,3 +128,23 @@ Trang không bị tràn ngang ở khung điện thoại (độ rộng nội dung
 Đã chạy thử trang trên máy chủ thử ở khung 375×812: chọn mẫu nạp đúng file, kết luận và nhãn hiển thị như trên, không lỗi JavaScript, không tràn ngang. Cần kiểm tra lại trên web công khai sau khi deploy.
 
 **Kết luận E2.1:** đi được đủ 5 bước trên cả hai khung hình chỉ với link, không cần hỏi nhóm. Các điểm khó hiểu ở trên không chặn việc dùng thử nhưng có thể làm giám khảo hiểu sai kết quả.
+
+### E2.2 Thử lại trên trang cuối (03/12/2026)
+
+Bản thử: web công khai sau khi deploy giao diện mới và sau khi Thuận đổi khóa Groq (`main` tại commit `e904be3`). Người thử, trình duyệt và khung hình như E2.1.
+
+Giao diện đổi sau E1/E2 chỉ ở chữ hiển thị và ô mã mẫu; logic shop và lõi AI không đổi nên kết quả E1 vẫn áp dụng.
+
+| Bước | Máy tính (khung rộng) | Giả lập điện thoại 375×812 |
+|---|---|---|
+| 1 | Đạt: máy chủ đang chạy, trang hiện ngay | Đạt, có chờ: máy chủ đang ngủ, lần mở đầu hiện trang "Application loading" của Render (HTTP 503), khoảng 20 giây sau tự vào trang PayGuard |
+| 2 | Đạt: đoạn giới thiệu mới giải thích IPN và CLI | Đạt; không tràn ngang (375 px) |
+| 3 | Đạt: tình huống "Thiếu chữ ký": bản đã sửa "Đạt", bản lỗi cố ý "Bị lừa · đúng dự kiến"; trạng thái ghi "Chờ thanh toán (PENDING) → Đã thanh toán (PAID)" | Đạt: tình huống "Mã đơn không khớp": bản đã sửa từ chối vì dữ liệu đơn không khớp, vẫn "Chờ thanh toán (PENDING)" |
+| 4 | Chọn Mẫu 1 nạp đúng `case_01.py`. Ba lần bấm đầu (Mẫu 1 hai lần, Mẫu 3 một lần) báo "Không gọi được dịch vụ AI lúc này" (HTTP 503); nhiều khả năng do nhóm đang đổi khóa Groq cùng ngày, chưa xem log Render để xác nhận. Sau khi đổi khóa xong: Mẫu 1 → R2_SIGNATURE · dòng 22 · high, đúng đáp án | Mẫu 2 → R4_PARTNER · dòng 18 · high và R5_AMOUNT · dòng 25 · high. Đúng hai quy tắc; riêng R4 chỉ dòng 18 (dòng xác minh chữ ký), ngoài khoảng 20–27 của đáp án nên theo cách chấm E1 là chưa đạt về vị trí (lỗi #3) |
+| 5 | Đạt | Đạt; mục "Các mã R1–R6 nghĩa là gì?" mở được và đọc rõ |
+
+**Sáu chỗ khó hiểu của E2.1 trên trang mới:** mục 1–5 đã hết (giới thiệu dễ hiểu, có chú giải R1–R6, có mã mẫu, nhãn "Bị lừa · đúng dự kiến", tên trạng thái thống nhất). Mục 6: liên kết "xem lần chạy CI" mở được khi chưa đăng nhập GitHub. Mục 7 vẫn còn (lỗi #3).
+
+**Chỗ mới cần lưu ý:** lần mở đầu sau khi máy chủ ngủ phải chờ khoảng 20 giây ở trang "Application loading"; nên ghi trong hướng dẫn 1 trang (F1) để giám khảo không tưởng trang hỏng.
+
+**Kết luận E2.2:** trang cuối đi được đủ 5 bước trên cả hai khung hình chỉ với link. Phần AI phụ thuộc dịch vụ Groq: có lúc báo lỗi tạm thời, và vị trí dòng có lúc lệch như đã ghi ở lỗi #3.
